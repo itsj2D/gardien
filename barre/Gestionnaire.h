@@ -1,4 +1,4 @@
-// © 2026 J2D_dev. Tous droits réservés.
+// © 2026 itsj2D. Tous droits réservés.
 // Gestionnaire.h : la fenêtre « Gestionnaire Gardien » (Processus, Performances, Ports, Journal, Paramètres).
 #pragma once
 #import <Cocoa/Cocoa.h>

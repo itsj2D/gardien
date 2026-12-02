@@ -1,5 +1,5 @@
 #!/bin/bash
-# © 2026 J2D_dev. Tous droits réservés.
+# © 2026 itsj2D. Tous droits réservés.
 # Installe ou retire le programme d'aide des ventilateurs. Lancé en root par
 # « gardien ventilateurs installer | desinstaller » (macOS demande alors le mot de passe administrateur).
 #

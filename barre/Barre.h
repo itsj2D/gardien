@@ -1,4 +1,4 @@
-// © 2026 J2D_dev. Tous droits réservés.
+// © 2026 itsj2D. Tous droits réservés.
 // Barre.h : l'app de la barre des menus (icône, menu), vue par la fenêtre du Gestionnaire.
 #pragma once
 #import <Cocoa/Cocoa.h>

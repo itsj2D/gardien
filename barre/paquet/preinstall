@@ -1,5 +1,5 @@
 #!/bin/bash
-# © 2026 J2D_dev. Tous droits réservés.
+# © 2026 itsj2D. Tous droits réservés.
 # Gardien a besoin de python3, fourni par les outils de ligne de commande d'Apple.
 # On vérifie sans jamais lancer /usr/bin/python3 (qui ouvrirait la fenêtre d'installation des outils).
 DEV="$(/usr/bin/xcode-select -p 2>/dev/null)"

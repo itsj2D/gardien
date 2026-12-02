@@ -5,7 +5,7 @@
 <p align="center">Surveille le processeur, la mémoire, le stockage et la température de votre Mac,<br>
 et freine les programmes trop gourmands. Depuis la barre des menus.</p>
 
-<p align="center">macOS 14 et plus · Mac Intel et puce Apple · par <b>J2D_dev</b></p>
+<p align="center">macOS 14 et plus · Mac Intel et puce Apple · par <b>itsj2D</b></p>
 
 ---
 
@@ -43,14 +43,14 @@ s'arrête et indique quoi faire : `xcode-select --install`.
 
 ## Authenticité
 
-Les versions officielles sont signées par **J2D_dev**. Empreinte SHA-256 du certificat :
+Les versions officielles sont signées par **itsj2D**. Empreinte SHA-256 du certificat :
 
 ```
-E3:D6:E2:93:85:81:8A:CF:3F:59:80:21:01:72:D3:6C:C3:BA:A0:AC:17:CB:D7:41:0F:35:C1:9E:88:B3:D9:C9
+61:C7:A1:75:8E:D5:2F:75:88:01:17:75:B4:C5:BB:85:13:B5:5C:7E:C5:E9:AB:17:10:E9:5F:FB:72:40:F5:12
 ```
 
 - Dans Gardien : Paramètres › Général › À propos, ou menu de l'icône › À propos de Gardien.
-- Dans le Terminal : `gardien version`, ou `codesign -dvv /Applications/Gardien.app` (ligne `Authority=J2D_dev`).
+- Dans le Terminal : `gardien version`, ou `codesign -dvv /Applications/Gardien.app` (ligne `Authority=itsj2D`).
 
 Gardien vérifie lui-même sa signature et l'empreinte de son script `gardien.py`, et prévient s'ils ont été
 modifiés. Le programme d'aide des ventilateurs, qui tourne en administrateur, n'est installé que si sa
@@ -78,7 +78,7 @@ barre/construire.sh         # construit /Applications/Gardien.app (Intel + puce 
 barre/paquet.sh             # fabrique le paquet d'installation et son empreinte SHA-256 sur le Bureau
 ```
 
-Une app construite sans la clé de signature de J2D_dev est signée localement et se présente comme une
+Une app construite sans la clé de signature d'itsj2D est signée localement et se présente comme une
 « copie non officielle ».
 
 | Fichier | Rôle |
@@ -103,5 +103,5 @@ sudo rm /usr/local/bin/gardien
 
 ## Licence
 
-© 2026 J2D_dev. Tous droits réservés. Le code est public pour la transparence, mais aucune réutilisation,
-modification ou redistribution n'est permise sans l'accord écrit de J2D_dev. Voir [LICENSE](LICENSE).
+© 2026 itsj2D. Tous droits réservés. Le code est public pour la transparence, mais aucune réutilisation,
+modification ou redistribution n'est permise sans l'accord écrit d'itsj2D. Voir [LICENSE](LICENSE).

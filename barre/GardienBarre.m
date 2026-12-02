@@ -1,4 +1,4 @@
-// © 2026 J2D_dev. Tous droits réservés.
+// © 2026 itsj2D. Tous droits réservés.
 // GardienBarre : l'icône de Gardien dans la barre des menus. La fenêtre « Gestionnaire » est dans Gestionnaire.m.
 //
 // Elle ne mesure ni le processeur ni la mémoire elle-même : elle lit ~/.gardien/statut.json,
@@ -259,8 +259,8 @@ static Cible *cibleDepuis(NSDictionary *d, NSString *cleQuestion) {
 - (void)verifierAuthenticite {
     Authenticite a = (Authenticite)[signatureApp()[@"etat"] integerValue];
     NSNumber *py = gardienPyConforme(DOSSIER);
-    NSString *alerte = a == AuthModifiee ? @"L'app Gardien a été modifiée après sa signature par J2D_dev. Réinstallez la version officielle."
-                     : a == AuthAutreSignataire ? @"Cette copie de Gardien n'est pas signée par J2D_dev."
+    NSString *alerte = a == AuthModifiee ? @"L'app Gardien a été modifiée après sa signature par itsj2D. Réinstallez la version officielle."
+                     : a == AuthAutreSignataire ? @"Cette copie de Gardien n'est pas signée par itsj2D."
                      : (py && !py.boolValue) ? @"Le script gardien.py a été modifié depuis l'installation. Réinstallez Gardien s'il ne s'agit pas de vous."
                      : nil;
     if (!alerte) return;

@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 # -*- coding: utf-8 -*-
-# © 2026 J2D_dev. Tous droits réservés. Voir le fichier LICENSE.
+# © 2026 itsj2D. Tous droits réservés. Voir le fichier LICENSE.
 """gardien : surveille la RAM et le processeur du Mac, freine les processus
 gourmands et termine ceux que vous avez déclarés inutiles.
 
@@ -50,9 +50,9 @@ import sys
 import threading
 import time
 
-VERSION = "0.10.1"                      # seule source du numéro de version (app et paquet le lisent ici)
-AUTEUR = "J2D_dev"
-COPYRIGHT = "© 2026 J2D_dev. Tous droits réservés."
+VERSION = "0.10.2"                      # seule source du numéro de version (app et paquet le lisent ici)
+AUTEUR = "itsj2D"
+COPYRIGHT = "© 2026 itsj2D. Tous droits réservés."
 from collections import deque
 from datetime import datetime
 

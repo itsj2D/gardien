@@ -1,4 +1,4 @@
-// © 2026 J2D_dev. Tous droits réservés.
+// © 2026 itsj2D. Tous droits réservés.
 // Outils.h : chemins, lecture tolérante du JSON de gardien.py, textes, couleurs, symboles, journal.
 // Partagé par GardienBarre.m (l'icône) et Gestionnaire.m (la fenêtre).
 #pragma once

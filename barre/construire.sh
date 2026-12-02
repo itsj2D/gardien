@@ -1,5 +1,5 @@
 #!/bin/bash
-# © 2026 J2D_dev. Tous droits réservés.
+# © 2026 itsj2D. Tous droits réservés.
 # Construit l'app Gardien (icône de la barre des menus) : /Applications/Gardien.app
 # (GARDIEN_APP=/autre/chemin.app pour la construire ailleurs, ex. dans un paquet)
 # Il suffit des outils de ligne de commande d'Apple (xcode-select --install).
@@ -32,7 +32,7 @@ xcrun clang $ARCHS -O2 -fobjc-arc -mmacosx-version-min=14.0 -Wall -Wno-unused-pa
 xcrun clang $ARCHS -O2 -fobjc-arc -mmacosx-version-min=14.0 -Wall \
     -framework Foundation -framework IOKit \
     -o "$APP/Contents/MacOS/GardienVentilateurs" "$ICI/GardienVentilateurs.m"
-# signature J2D_dev (barre/signature.sh creer, une fois par Mac) ; sinon signature locale « ad hoc »
+# signature itsj2D (barre/signature.sh creer, une fois par Mac) ; sinon signature locale « ad hoc »
 "$ICI/signature.sh" signer --identifier local.gardien.ventilateurs "$APP/Contents/MacOS/GardienVentilateurs" 2>/dev/null
 "$ICI/signature.sh" signer "$APP" 2>/dev/null
 codesign --verify --deep --strict "$APP"

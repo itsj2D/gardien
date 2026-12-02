@@ -1,4 +1,4 @@
-// © 2026 J2D_dev. Tous droits réservés.
+// © 2026 itsj2D. Tous droits réservés.
 // smc.h : lecture (et, pour le programme d'aide en root, écriture) de la puce SMC des Mac Intel :
 // températures et ventilateurs. Partagé par GardienBarre.m et GardienVentilateurs.m.
 #pragma once

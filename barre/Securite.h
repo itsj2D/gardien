@@ -1,6 +1,6 @@
-// © 2026 J2D_dev. Tous droits réservés.
+// © 2026 itsj2D. Tous droits réservés.
 // Securite.h : authenticité de Gardien.
-//   - signature de l'app et du programme d'aide (intacte ? signée par le certificat officiel de J2D_dev ?) ;
+//   - signature de l'app et du programme d'aide (intacte ? signée par le certificat officiel d'itsj2D ?) ;
 //   - intégrité de ~/.gardien/gardien.py, comparé à l'empreinte SHA-256 enregistrée dans l'app à sa construction
 //     (Info.plist, clé GardienEmpreintes, elle-même scellée par la signature).
 #pragma once
@@ -8,14 +8,14 @@
 #import <Security/Security.h>
 #import <CommonCrypto/CommonDigest.h>
 
-static NSString *const AUTEUR_GARDIEN = @"J2D_dev";
-static NSString *const COPYRIGHT_GARDIEN = @"© 2026 J2D_dev. Tous droits réservés.";
-/// Empreinte SHA-256 du certificat de signature officiel de J2D_dev (barre/signature.sh empreinte).
+static NSString *const AUTEUR_GARDIEN = @"itsj2D";
+static NSString *const COPYRIGHT_GARDIEN = @"© 2026 itsj2D. Tous droits réservés.";
+/// Empreinte SHA-256 du certificat de signature officiel d'itsj2D (barre/signature.sh empreinte).
 static NSString *const EMPREINTE_OFFICIELLE =
-    @"E3:D6:E2:93:85:81:8A:CF:3F:59:80:21:01:72:D3:6C:C3:BA:A0:AC:17:CB:D7:41:0F:35:C1:9E:88:B3:D9:C9";
+    @"61:C7:A1:75:8E:D5:2F:75:88:01:17:75:B4:C5:BB:85:13:B5:5C:7E:C5:E9:AB:17:10:E9:5F:FB:72:40:F5:12";
 
 typedef NS_ENUM(NSInteger, Authenticite) {
-    AuthOfficielle,        // signée par J2D_dev, intacte
+    AuthOfficielle,        // signée par itsj2D, intacte
     AuthLocale,            // signature locale (« ad hoc ») : construite ailleurs, non officielle
     AuthAutreSignataire,   // intacte, mais signée par un autre certificat
     AuthModifiee,          // signature cassée : modifiée après sa signature
@@ -37,7 +37,7 @@ static inline NSString *sha256Fichier(NSString *chemin) {
     return hexa(h, CC_SHA256_DIGEST_LENGTH, @"", NO);
 }
 
-/// {"etat": Authenticite, "signataire": "J2D_dev", "certificat": "E3:D6:…"} pour une app ou un programme.
+/// {"etat": Authenticite, "signataire": "itsj2D", "certificat": "61:C7:…"} pour une app ou un programme.
 static inline NSDictionary *signatureDe(NSURL *url) {
     NSMutableDictionary *r = [@{@"etat": @(AuthInconnue), @"signataire": @"", @"certificat": @""} mutableCopy];
     SecStaticCodeRef code = NULL;

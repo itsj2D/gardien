@@ -1,4 +1,4 @@
-// © 2026 J2D_dev. Tous droits réservés.
+// © 2026 itsj2D. Tous droits réservés.
 // Gestionnaire.m : la fenêtre « Gestionnaire Gardien », avec la signature de l'iPhone :
 // barre latérale façon Réglages de l'iPad, grands titres, listes en cartes arrondies, actions par
 // glissement (deux doigts vers la gauche), interrupteurs verts, symboles SF (jamais d'emoji).
@@ -3546,7 +3546,7 @@ static NSString *(^const fPct)(double) = ^NSString *(double v) { return [NSStrin
     return els;
 }
 
-/// Version, droits d'auteur, signature J2D_dev et intégrité des éléments installés.
+/// Version, droits d'auteur, signature itsj2D et intégrité des éléments installés.
 - (NSArray<Element *> *)sectionAPropos {
     NSMutableArray *els = [NSMutableArray array];
     [els addObject:elEntete(@"À propos")];
@@ -3586,7 +3586,7 @@ static NSString *(^const fPct)(double) = ^NSString *(double v) { return [NSStrin
     l.chevron = YES;
     l.clic = ^{ ouvrirAvec(@"TextEdit", [NSBundle.mainBundle pathForResource:@"LICENSE" ofType:@"txt"]); };
     [els addObject:l];
-    [els addObject:elPied(@"Les versions officielles sont signées par J2D_dev. Une signature invalide veut dire que l'app a "
+    [els addObject:elPied(@"Les versions officielles sont signées par itsj2D. Une signature invalide veut dire que l'app a "
                           @"été modifiée après sa publication : réinstallez-la depuis le paquet officiel.")];
     return els;
 }

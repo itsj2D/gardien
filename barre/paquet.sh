@@ -1,5 +1,5 @@
 #!/bin/bash
-# © 2026 J2D_dev. Tous droits réservés.
+# © 2026 itsj2D. Tous droits réservés.
 # Fabrique le paquet d'installation de Gardien (Mac Intel et puce Apple, macOS 14 et plus).
 #   barre/paquet.sh [VERSION] [DOSSIER_DE_SORTIE]
 set -euo pipefail
@@ -37,7 +37,7 @@ pkgbuild --root "$TRAVAIL/charge" --component-plist "$TRAVAIL/composant.plist" \
 cat > "$TRAVAIL/distribution.xml" <<EOF
 <?xml version="1.0" encoding="utf-8"?>
 <installer-gui-script minSpecVersion="2">
-    <title>Gardien $VERSION, par J2D_dev</title>
+    <title>Gardien $VERSION, par itsj2D</title>
     <welcome file="bienvenue.html" mime-type="text/html"/>
     <license file="licence.txt" mime-type="text/plain"/>
     <conclusion file="fin.html" mime-type="text/html"/>

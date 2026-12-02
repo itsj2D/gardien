@@ -1,5 +1,5 @@
 #!/bin/bash
-# © 2026 J2D_dev. Tous droits réservés.
+# © 2026 itsj2D. Tous droits réservés.
 # Termine l'installation de Gardien pour l'utilisateur connecté :
 #   - l'app est déjà dans /Applications/Gardien.app (posée par le paquet) ;
 #   - gardien.py va dans ~/.gardien (les réglages et le journal existants sont conservés) ;

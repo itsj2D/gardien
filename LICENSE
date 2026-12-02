@@ -1,25 +1,25 @@
 Gardien
-Copyright © 2026 J2D_dev. Tous droits réservés.
+Copyright © 2026 itsj2D. Tous droits réservés.
 
 Gardien (l'application, son programme d'aide, ses scripts, son logo et son code source) est la propriété
-exclusive de J2D_dev.
+exclusive d'itsj2D.
 
 Utilisation autorisée
-  Toute personne qui a reçu Gardien directement de J2D_dev peut l'installer et l'utiliser sur ses propres
+  Toute personne qui a reçu Gardien directement d'itsj2D peut l'installer et l'utiliser sur ses propres
   Mac, à titre personnel ou professionnel.
 
-Interdit sans l'accord écrit de J2D_dev
+Interdit sans l'accord écrit d'itsj2D
   - copier, publier ou redistribuer Gardien, en tout ou en partie ;
   - le modifier, le décompiler ou en tirer une œuvre dérivée ;
   - le vendre, le louer ou l'intégrer à un autre produit ;
-  - retirer ou modifier les mentions de droits d'auteur, la signature J2D_dev ou ce fichier.
+  - retirer ou modifier les mentions de droits d'auteur, la signature itsj2D ou ce fichier.
 
 Authenticité
-  Les versions officielles sont signées « J2D_dev » et chaque paquet est accompagné de son empreinte
+  Les versions officielles sont signées « itsj2D » et chaque paquet est accompagné de son empreinte
   SHA-256 (fichier .sha256). Une app dont la signature n'est pas intacte a été modifiée après sa
   publication : ne l'utilisez pas.
 
 Garantie
-  Gardien est fourni « tel quel », sans garantie d'aucune sorte. J2D_dev ne peut être tenu responsable
+  Gardien est fourni « tel quel », sans garantie d'aucune sorte. itsj2D ne peut être tenu responsable
   des dommages liés à son utilisation, notamment des fichiers supprimés à votre demande ou du réglage des
   ventilateurs.

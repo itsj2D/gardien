@@ -1,4 +1,4 @@
-// © 2026 J2D_dev. Tous droits réservés.
+// © 2026 itsj2D. Tous droits réservés.
 // GardienVentilateurs : le programme d'aide qui règle la vitesse minimale des ventilateurs.
 //
 // macOS n'autorise que root à écrire dans la puce SMC. Ce programme est donc installé (une fois, avec

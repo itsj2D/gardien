@@ -1,21 +1,21 @@
 #!/bin/bash
-# © 2026 J2D_dev. Tous droits réservés.
-# Identité de signature « J2D_dev » (certificat auto-signé de signature de code), créée une fois par Mac.
+# © 2026 itsj2D. Tous droits réservés.
+# Identité de signature « itsj2D » (certificat auto-signé de signature de code), créée une fois par Mac.
 #   barre/signature.sh creer     crée l'identité si elle n'existe pas encore
-#   barre/signature.sh signer CHEMIN...   signe avec J2D_dev (ou, faute d'identité, signature locale « ad hoc »)
+#   barre/signature.sh signer CHEMIN...   signe avec itsj2D (ou, faute d'identité, signature locale « ad hoc »)
 #   barre/signature.sh empreinte affiche l'empreinte SHA-256 du certificat
 #
 # La clé privée est rangée dans un trousseau à part, hors du dossier des sources (à ne jamais publier) :
-#   ~/Library/Application Support/J2D_dev/signature/J2D_dev.keychain-db
-# Son mot de passe, tiré au hasard, est gardé dans le trousseau de session (élément « Gardien signature J2D_dev »).
+#   ~/Library/Application Support/itsj2D/signature/itsj2D.keychain-db
+# Son mot de passe, tiré au hasard, est gardé dans le trousseau de session (élément « Gardien signature itsj2D »).
 # Ce n'est pas un certificat Apple (Developer ID) : il prouve que l'app n'a pas été modifiée depuis sa
 # signature, et garde les autorisations de macOS d'une version à l'autre, mais ne supprime pas l'avertissement
 # « développeur non identifié » à la première ouverture sur un autre Mac.
 set -euo pipefail
-NOM="J2D_dev"
-DOSSIER_SIG="$HOME/Library/Application Support/J2D_dev/signature"
-TROUSSEAU="$DOSSIER_SIG/J2D_dev.keychain-db"
-SERVICE="Gardien signature J2D_dev"
+NOM="itsj2D"
+DOSSIER_SIG="$HOME/Library/Application Support/itsj2D/signature"
+TROUSSEAU="$DOSSIER_SIG/itsj2D.keychain-db"
+SERVICE="Gardien signature itsj2D"
 
 mot_de_passe() { security find-generic-password -a "$NOM" -s "$SERVICE" -w 2>/dev/null; }
 disponible() { [ -f "$TROUSSEAU" ] && mot_de_passe >/dev/null; }
