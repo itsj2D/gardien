@@ -1,0 +1,11 @@
+# Ce dossier est aussi le dossier de travail de Gardien (~/.gardien) : réglages, journaux, historiques et
+# notifications de l'utilisateur ne doivent jamais être publiés. Tout est donc ignoré, sauf les sources.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/gardien.py
+!/barre/
+
+.DS_Store
+*.avant-*

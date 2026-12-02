@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<style>
+  body { font: 13px -apple-system, "Helvetica Neue", sans-serif; line-height: 1.5; }
+  h2 { font-size: 16px; margin: 0 0 6px; }
+  h3 { font-size: 13px; margin: 14px 0 4px; }
+  code { background: rgba(127,127,127,.15); padding: 1px 5px; border-radius: 4px; }
+  li { margin: 2px 0; }
+</style></head>
+<body>
+<h2>Gardien, par J2D_dev</h2>
+<p>Gardien surveille le processeur, la mémoire, le stockage et la température de votre Mac. Il ralentit les
+programmes trop gourmands et vous propose de fermer ceux qui saturent la mémoire. Tout se passe depuis son
+icône en haut de l'écran, à côté du Wi-Fi.</p>
+
+<h3>Avant d'installer</h3>
+<ul>
+  <li>Il faut <b>macOS 14 Sonoma</b> ou plus récent, sur un Mac Intel ou à puce Apple.</li>
+  <li>Il faut les <b>outils de ligne de commande d'Apple</b>. S'ils manquent, l'installation s'arrête :
+      ouvrez le Terminal, tapez <code>xcode-select --install</code>, acceptez, puis relancez ce paquet.</li>
+</ul>
+
+<h3>Ce que fait l'installation</h3>
+<ul>
+  <li>Elle installe l'app <b>Gardien</b> dans Applications. Ses réglages et son journal vont dans le
+      dossier caché <code>~/.gardien</code> de l'utilisateur connecté.</li>
+  <li>Elle démarre la surveillance et l'icône. Elles reviendront à chaque ouverture de session.</li>
+  <li>Elle crée sur le Bureau un fichier <b>Gardien-diagnostic.txt</b> : merci de le renvoyer à la personne
+      qui vous a transmis Gardien. Il ne contient que des mesures de capteurs, rien de personnel.</li>
+</ul>
+
+<h3>Ventilateurs</h3>
+<ul>
+  <li>Si votre Mac a des ventilateurs, leur vitesse peut être réglée depuis Gardien (votre mot de passe
+      administrateur est demandé une fois). Sans ventilateur (MacBook Air), cette fonction n'apparaît pas.</li>
+  <li>Sur les Mac à puce Apple, la température et le réglage des ventilateurs sont encore expérimentaux :
+      le fichier de diagnostic nous aide à les vérifier.</li>
+</ul>
+
+<h3>Authenticité</h3>
+<ul>
+  <li>L'app est signée <b>J2D_dev</b>. Dans Gardien : Paramètres &gt; Général &gt; À propos, ou menu de l'icône
+      &gt; À propos de Gardien. Une signature invalide signifie que l'app a été modifiée.</li>
+  <li>Pour vérifier ce paquet avant de l'installer, dans le Terminal, dans le dossier du paquet :
+      <code>shasum -a 256 -c Gardien-*.pkg.sha256</code> doit répondre <b>OK</b>.</li>
+  <li>Le paquet n'est pas certifié par Apple. Si macOS refuse de l'ouvrir : Réglages Système &gt;
+      Confidentialité et sécurité &gt; « Ouvrir quand même ».</li>
+</ul>
+<p style="color:gray;font-size:11px;margin-top:18px">© 2026 J2D_dev. Tous droits réservés.</p>
+</body></html>
