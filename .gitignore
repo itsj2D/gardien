@@ -3,7 +3,9 @@
 /*
 !/.gitignore
 !/README.md
+!/README.en.md
 !/LICENSE
+!/LICENSE.en
 !/gardien.py
 !/barre/
 

@@ -11,22 +11,45 @@ LABEL="local.gardien.ventilateurs"
 DEST="/Library/PrivilegedHelperTools/$LABEL"
 PLIST="/Library/LaunchDaemons/$LABEL.plist"
 ORIGINE_DOSSIER="/Library/Application Support/Gardien"
-JOURNAL="/Library/Logs/GardienVentilateurs.log"
+JOURNAL="/Library/Logs/GardienVentilateurs.log"      # journal technique : reste en français
 
-[ "$(id -u)" -eq 0 ] || { echo "À lancer en administrateur." >&2; exit 1; }
+# Messages affichés, dans la langue de Gardien (GARDIEN_LANGUE, transmise par gardien.py)
+if [ "${GARDIEN_LANGUE:-fr}" = "en" ]; then
+    M_ADMIN="Must be run as an administrator."
+    M_BINAIRE="helper missing"
+    M_REGLAGES="settings missing"
+    M_INTROUVABLE="Helper not found:"
+    M_REFUSE="Helper refused: missing or invalid signature (modified file?)."
+    M_CHEMIN="Invalid settings path"
+    M_INSTALLE="Fan control installed."
+    M_DESINSTALLE="Fan control uninstalled: macOS manages the fans again."
+    M_USAGE="usage:"
+else
+    M_ADMIN="À lancer en administrateur."
+    M_BINAIRE="binaire manquant"
+    M_REGLAGES="réglages manquants"
+    M_INTROUVABLE="Programme d'aide introuvable :"
+    M_REFUSE="Programme d'aide refusé : signature absente ou invalide (fichier modifié ?)."
+    M_CHEMIN="Chemin des réglages invalide"
+    M_INSTALLE="Réglage des ventilateurs installé."
+    M_DESINSTALLE="Réglage des ventilateurs désinstallé : ils sont de nouveau gérés par macOS."
+    M_USAGE="usage :"
+fi
+
+[ "$(id -u)" -eq 0 ] || { echo "$M_ADMIN" >&2; exit 1; }
 
 case "${1:-}" in
   installer)
-    SRC="${2:?binaire manquant}"
-    CONFIG="${3:?réglages manquants}"
-    [ -f "$SRC" ] && [ ! -L "$SRC" ] || { echo "Programme d'aide introuvable : $SRC" >&2; exit 1; }
+    SRC="${2:?$M_BINAIRE}"
+    CONFIG="${3:?$M_REGLAGES}"
+    [ -f "$SRC" ] && [ ! -L "$SRC" ] || { echo "$M_INTROUVABLE $SRC" >&2; exit 1; }
     # il va tourner en root : seulement s'il est intact et que c'est bien le programme d'aide de Gardien
     if ! /usr/bin/codesign --verify --strict -R='identifier "local.gardien.ventilateurs"' "$SRC" 2>/dev/null; then
-        echo "Programme d'aide refusé : signature absente ou invalide (fichier modifié ?)." >&2
+        echo "$M_REFUSE" >&2
         exit 1
     fi
     AUTEUR="$(/usr/bin/codesign -dvv "$SRC" 2>&1 | sed -n 's/^Authority=//p' | head -1)"
-    case "$CONFIG" in /*) ;; *) echo "Chemin des réglages invalide" >&2; exit 1 ;; esac
+    case "$CONFIG" in /*) ;; *) echo "$M_CHEMIN" >&2; exit 1 ;; esac
 
     launchctl bootout "system/$LABEL" 2>/dev/null || true
     mkdir -p /Library/PrivilegedHelperTools
@@ -52,7 +75,7 @@ case "${1:-}" in
     plutil -lint "$PLIST" >/dev/null
 
     launchctl bootstrap system "$PLIST"
-    echo "Réglage des ventilateurs installé."
+    echo "$M_INSTALLE"
     ;;
 
   desinstaller)
@@ -60,11 +83,11 @@ case "${1:-}" in
     [ -x "$DEST" ] && "$DEST" --restaurer >> "$JOURNAL" 2>&1 || true
     rm -f "$PLIST" "$DEST"
     rm -f "$ORIGINE_DOSSIER/ventilateurs-origine.json"      # le reste du dossier appartient au paquet
-    echo "Réglage des ventilateurs désinstallé : ils sont de nouveau gérés par macOS."
+    echo "$M_DESINSTALLE"
     ;;
 
   *)
-    echo "usage : $0 installer BINAIRE CONFIG | desinstaller" >&2
+    echo "$M_USAGE $0 installer BINAIRE CONFIG | desinstaller" >&2
     exit 2
     ;;
 esac

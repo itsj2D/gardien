@@ -7,6 +7,7 @@
 #include <signal.h>
 #include <unistd.h>
 #include "smc.h"
+#import "Langue.h"
 
 // MARK: - Chemins (GARDIEN_DOSSIER, sinon ~/.gardien)
 
@@ -112,28 +113,38 @@ static inline NSArray<NSColor *> *couleursEtats(NSArray *etats) {
 
 // MARK: - Textes
 
-static inline NSString *fr(double v, int decimales) {
-    return [[NSString stringWithFormat:@"%.*f", decimales, v] stringByReplacingOccurrencesOfString:@"."
-                                                                                       withString:@","];
+/// Nombre à virgule (français) ou à point (anglais), avec `n` décimales.
+static inline NSString *decimales(double v, int n) {
+    NSString *s = [NSString stringWithFormat:@"%.*f", n, v];
+    return enAnglais() ? s : [s stringByReplacingOccurrencesOfString:@"." withString:@","];
 }
 
+/// « 4 896 » en français, « 4,896 » en anglais.
 static inline NSString *milliers(double v) {
     static NSNumberFormatter *f = nil;
-    if (!f) {
+    static BOOL fAnglais = NO;
+    if (!f || fAnglais != enAnglais()) {
+        fAnglais = enAnglais();
         f = [NSNumberFormatter new];
         f.numberStyle = NSNumberFormatterDecimalStyle;
-        f.locale = [NSLocale localeWithLocaleIdentifier:@"fr_FR"];
+        f.locale = localeGardien();
         f.maximumFractionDigits = 0;
     }
     return [f stringFromNumber:@(round(v))];
 }
 
 static inline NSString *taille(double mo) {
-    return mo >= 1024 ? [fr(mo / 1024, 1) stringByAppendingString:@" Go"]
-                      : [NSString stringWithFormat:@"%ld Mo", lround(mo)];
+    return mo >= 1024 ? [NSString stringWithFormat:T(@"%@ Go"), decimales(mo / 1024, 1)]
+                      : [NSString stringWithFormat:T(@"%ld Mo"), lround(mo)];
 }
 
-static inline NSString *pourcent(double v) { return [NSString stringWithFormat:@"%ld %%", lround(v)]; }
+/// « 12 % » en français, « 12% » en anglais.
+static inline NSString *pourcent(double v) { return [NSString stringWithFormat:T(@"%ld %%"), lround(v)]; }
+
+/// Première lettre en majuscule.
+static inline NSString *majuscule(NSString *s) {
+    return s.length ? [[[s substringToIndex:1] uppercaseString] stringByAppendingString:[s substringFromIndex:1]] : @"";
+}
 
 /// « com.macpaw.CleanMyMac5.HealthMonitor » -> « CleanMyMac5 HealthMonitor »
 static inline NSString *joliNom(NSString *nom) {
@@ -253,9 +264,30 @@ static inline void fermerProcessus(NSNumber *guiPid, NSArray<NSNumber *> *pids) 
 
 // MARK: - Le journal de Gardien
 
+/// Ce qui suit le premier « : » (« … passé en arrière-plan : 99 % CPU », « … background: 99% CPU »).
+static inline NSString *apresDeuxPoints(NSString *s) {
+    NSRange r = [s rangeOfString:@":"];
+    return r.location == NSNotFound ? @"" : [[s substringFromIndex:NSMaxRange(r)]
+                                             stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
+}
+
+/// Ce qui précède le premier « : » (tout, s'il n'y en a pas).
+static inline NSString *avantDeuxPoints(NSString *s) {
+    NSRange r = [s rangeOfString:@":"];
+    return r.location == NSNotFound ? s : [[s substringToIndex:r.location]
+                                           stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
+}
+
+static inline NSString *sansFin(NSString *s, NSArray<NSString *> *fins) {
+    for (NSString *f in fins) if ([s hasSuffix:f]) return [s substringToIndex:s.length - f.length];
+    return s;
+}
+
 /// Une ligne de journal.log (« AAAA-MM-JJ HH:MM:SS  ▼ message ») ou des dernières actions
-/// (« HH:MM:SS  message ») -> {date, heure, type, titre, sous, symbole, couleur}.
+/// (« HH:MM:SS  message ») -> {date, heure, type, nom, titre, sous, symbole, couleur, brut}.
 /// Types : ralenti, normal, plafonne, limite, ferme, question, pause, reprise, reglages, liste, info.
+/// Le signe en tête de ligne donne le type ; le message peut être en français ou en anglais (gardien.py écrit
+/// dans la langue choisie à ce moment-là) : le titre est refait dans la langue de l'app, le détail reste tel quel.
 static inline NSDictionary *evenementJournal(NSString *ligne) {
     NSString *date = @"", *h = @"", *msg = ligne;
     NSRegularExpression *re = [NSRegularExpression regularExpressionWithPattern:
@@ -280,56 +312,56 @@ static inline NSDictionary *evenementJournal(NSString *ligne) {
         nom = [corps substringWithRange:[mp rangeAtIndex:1]];
         reste = [corps substringWithRange:[mp rangeAtIndex:3]];
     }
-    NSString *apres = @"";                         // ce qui suit « : »
-    NSRange dp = [reste rangeOfString:@" : "];
-    if (dp.location != NSNotFound) apres = [reste substringFromIndex:NSMaxRange(dp)];
+    NSString *apres = apresDeuxPoints(reste);       // ce qui suit « : »
 
     NSString *type = @"info", *titre = msg, *sous = @"", *sym = @"info.circle.fill";
     NSColor *col = NSColor.systemGrayColor;
     if ([signe isEqualToString:@"▼"]) {
-        type = @"ralenti"; titre = [nom stringByAppendingString:@" ralenti"]; sym = @"tortoise.fill"; col = NSColor.systemOrangeColor;
-        NSRegularExpression *rc = [NSRegularExpression regularExpressionWithPattern:@"(\\d+) % CPU depuis (\\d+) s" options:0 error:nil];
+        type = @"ralenti"; titre = [NSString stringWithFormat:T(@"%@ ralenti"), nom]; sym = @"tortoise.fill"; col = NSColor.systemOrangeColor;
+        NSRegularExpression *rc = [NSRegularExpression regularExpressionWithPattern:@"(\\d+) ?% CPU (?:depuis|for) (\\d+) s"
+                                                                            options:0 error:nil];
         NSTextCheckingResult *mc = [rc firstMatchInString:apres options:0 range:NSMakeRange(0, apres.length)];
-        sous = mc ? [NSString stringWithFormat:@"%@ %% de processeur pendant %@ s", [apres substringWithRange:[mc rangeAtIndex:1]],
+        sous = mc ? [NSString stringWithFormat:T(@"%@ %% de processeur pendant %@ s"), [apres substringWithRange:[mc rangeAtIndex:1]],
                      [apres substringWithRange:[mc rangeAtIndex:2]]] : apres;
     } else if ([signe isEqualToString:@"▲"]) {
-        type = @"normal"; titre = [nom stringByAppendingString:@" remis à la normale"]; sym = @"checkmark"; col = NSColor.systemGreenColor;
-        sous = apres.length ? [[[apres substringToIndex:1] uppercaseString] stringByAppendingString:[apres substringFromIndex:1]] : @"";
+        type = @"normal"; titre = [NSString stringWithFormat:T(@"%@ remis à la normale"), nom]; sym = @"checkmark"; col = NSColor.systemGreenColor;
+        sous = majuscule(apres);
     } else if ([signe isEqualToString:@"■"]) {
-        type = @"plafonne"; titre = [nom stringByAppendingString:@" limité"]; sym = @"gauge.with.dots.needle.33percent"; col = NSColor.systemOrangeColor;
+        type = @"plafonne"; titre = [NSString stringWithFormat:T(@"%@ limité"), nom]; sym = @"gauge.with.dots.needle.33percent"; col = NSColor.systemOrangeColor;
         sous = apres.length ? apres : reste;
     } else if ([signe isEqualToString:@"✗"]) {
         type = @"ferme"; sym = @"xmark"; col = NSColor.systemRedColor;
-        NSRange deux = [corps rangeOfString:@" : "];
-        titre = [(mp ? nom : (deux.location != NSNotFound ? [corps substringToIndex:deux.location] : corps)) stringByAppendingString:@" fermé"];
-        sous = mp ? apres : (deux.location != NSNotFound ? [corps substringFromIndex:NSMaxRange(deux)] : @"");
+        // « Nom (12) terminé : … », « Nom fermée : … », « Nom : fermeture demandée (…) » (ou en anglais)
+        if (!mp) nom = sansFin(avantDeuxPoints(corps), @[@" fermée", @" quit"]);
+        titre = [NSString stringWithFormat:T(@"%@ fermé"), nom];
+        sous = mp ? apres : apresDeuxPoints(corps);
     } else if ([signe isEqualToString:@"?"]) {
         type = @"question"; sym = @"questionmark"; col = NSColor.systemPurpleColor;
-        titre = @"Question posée"; sous = corps;
+        titre = T(@"Question posée"); sous = corps;
     } else if ([signe isEqualToString:@"⏸"]) {
-        type = @"pause"; sym = @"pause.fill"; col = NSColor.systemIndigoColor; titre = @"Gardien en pause";
-        sous = [corps stringByReplacingOccurrencesOfString:@"surveillance en pause " withString:@""];
+        type = @"pause"; sym = @"pause.fill"; col = NSColor.systemIndigoColor; titre = T(@"Gardien en pause");
+        sous = [[corps stringByReplacingOccurrencesOfString:@"surveillance en pause " withString:@""]
+                stringByReplacingOccurrencesOfString:@"monitoring paused " withString:@""];
     } else if ([signe isEqualToString:@"▶"]) {
-        type = @"reprise"; sym = @"play.fill"; col = NSColor.systemIndigoColor; titre = @"Surveillance reprise";
-        sous = @"Fin de la pause";
+        type = @"reprise"; sym = @"play.fill"; col = NSColor.systemIndigoColor; titre = T(@"Surveillance reprise");
+        sous = T(@"Fin de la pause");
     } else if ([signe isEqualToString:@"↻"] || [signe isEqualToString:@"↺"]) {
         type = @"reglages"; sym = @"arrow.clockwise"; col = NSColor.systemGrayColor;
-        titre = [signe isEqualToString:@"↻"] ? @"Réglages modifiés" : @"Processus remis à la normale";
-        sous = [signe isEqualToString:@"↻"] ? @"Gardien a rechargé ses réglages" : corps;
+        titre = [signe isEqualToString:@"↻"] ? T(@"Réglages modifiés") : T(@"Processus remis à la normale");
+        sous = [signe isEqualToString:@"↻"] ? T(@"Gardien a rechargé ses réglages") : corps;
     } else if ([signe isEqualToString:@"+"]) {
-        type = @"liste"; sym = @"plus"; col = NSColor.systemBlueColor; titre = corps;
-        NSRange deux = [corps rangeOfString:@" : "];
-        if (deux.location != NSNotFound) { titre = [corps substringToIndex:deux.location]; sous = [corps substringFromIndex:NSMaxRange(deux)]; }
+        type = @"liste"; sym = @"plus"; col = NSColor.systemBlueColor;
+        titre = avantDeuxPoints(corps); sous = apresDeuxPoints(corps);
     } else if ([signe isEqualToString:@"◆"]) {
         type = @"limite"; sym = @"gauge.with.dots.needle.33percent"; col = NSColor.systemOrangeColor;
-        NSRange deux = [corps rangeOfString:@" : "];
-        titre = deux.location != NSNotFound ? [corps substringToIndex:deux.location] : corps;
-        sous = deux.location != NSNotFound ? [corps substringFromIndex:NSMaxRange(deux)] : @"";
-        if (sous.length) sous = [[[sous substringToIndex:1] uppercaseString] stringByAppendingString:[sous substringFromIndex:1]];
+        nom = sansFin(avantDeuxPoints(corps), @[@" limité", @" limited"]);
+        titre = [NSString stringWithFormat:T(@"%@ limité"), nom];
+        sous = majuscule(apresDeuxPoints(corps));
     } else if ([signe isEqualToString:@"!"] || [signe isEqualToString:@"…"] || [signe isEqualToString:@"·"]) {
         type = @"info"; sym = [signe isEqualToString:@"!"] ? @"exclamationmark" : @"ellipsis"; col = NSColor.systemGrayColor;
         titre = corps;
     }
-    return @{@"date": date, @"heure": h, @"type": type, @"titre": titre ?: @"", @"sous": sous ?: @"",
+    BOOL avecNom = mp || [type isEqualToString:@"ferme"] || [type isEqualToString:@"limite"];
+    return @{@"date": date, @"heure": h, @"type": type, @"nom": avecNom ? nom : @"", @"titre": titre ?: @"", @"sous": sous ?: @"",
              @"symbole": sym, @"couleur": col, @"brut": ligne};
 }

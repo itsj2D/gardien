@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+  body { font: 13px -apple-system, "Helvetica Neue", sans-serif; line-height: 1.5; }
+  h2 { font-size: 16px; margin: 0 0 6px; }
+  h3 { font-size: 13px; margin: 14px 0 4px; }
+  code { background: rgba(127,127,127,.15); padding: 1px 5px; border-radius: 4px; }
+  pre { background: rgba(127,127,127,.15); padding: 8px 10px; border-radius: 6px; font-size: 12px; }
+</style></head>
+<body>
+<h2>Gardien is installed</h2>
+<p>Its icon is at the top right of the screen: <b>CPU</b> and <b>RAM</b> stacked on top of each other, with
+small bars. Click it to open the menu. <b>Settings…</b> opens the settings window.</p>
+<p>If you don’t see it, the menu bar may be out of room: hold down <b>Command</b> and drag the other icons.</p>
+<p>Don’t forget to send back the <b>Gardien-diagnostic.txt</b> file that’s on your Desktop.</p>
+<p>To switch Gardien to French: Settings &gt; General &gt; Language, or <code>gardien language fr</code> in
+Terminal.</p>
+
+<h3>To uninstall</h3>
+<p>In Terminal:</p>
+<pre>gardien service disable
+gardien bar disable
+rm -rf /Applications/Gardien.app ~/.gardien
+sudo rm /usr/local/bin/gardien</pre>
+<p style="color:gray;font-size:11px;margin-top:18px">Gardien · © 2026 itsj2D. All rights reserved.</p>
+</body></html>

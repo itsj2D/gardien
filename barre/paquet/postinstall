@@ -4,6 +4,7 @@
 #   - l'app est déjà dans /Applications/Gardien.app (posée par le paquet) ;
 #   - gardien.py va dans ~/.gardien (les réglages et le journal existants sont conservés) ;
 #   - la surveillance et l'icône sont démarrées, et un diagnostic est posé sur le Bureau.
+# La langue choisie dans l'installeur est enregistrée ensuite, par le paquet « langue » (langue-postinstall).
 # Pour un essai à blanc : GARDIEN_TEST_MAISON=/un/dossier GARDIEN_TEST_SOURCE=... GARDIEN_TEST_APP=... postinstall
 set -u
 SRC="${GARDIEN_TEST_SOURCE:-/Library/Application Support/Gardien/paquet}"
@@ -41,7 +42,16 @@ if [ -z "${GARDIEN_TEST_MAISON:-}" ]; then
     ln -sf "$DEST/gardien.py" /usr/local/bin/gardien
     # mise à jour : le programme d'aide des ventilateurs déjà installé passe à la nouvelle version
     if [ -f /Library/LaunchDaemons/local.gardien.ventilateurs.plist ] && [ -x "$APP/Contents/MacOS/GardienVentilateurs" ]; then
-        /bin/bash "$DEST/barre/ventilateurs-installer.sh" installer "$APP/Contents/MacOS/GardienVentilateurs" "$DEST/config.json" \
+        # messages dans la langue déjà enregistrée (réglages d'avant le choix de la langue : celle du Mac)
+        case "$(/usr/bin/plutil -extract langue raw -o - "$DEST/config.json" 2>/dev/null)" in
+            en) LANGUE_ACTUELLE=en ;;
+            fr) LANGUE_ACTUELLE=fr ;;
+            *) case "$(comme_utilisateur /usr/bin/defaults read -g AppleLanguages 2>/dev/null | tr -d ' \n("' | cut -c1-2)" in
+                   fr) LANGUE_ACTUELLE=fr ;;
+                   *) LANGUE_ACTUELLE=en ;;
+               esac ;;
+        esac
+        GARDIEN_LANGUE="$LANGUE_ACTUELLE" /bin/bash "$DEST/barre/ventilateurs-installer.sh" installer "$APP/Contents/MacOS/GardienVentilateurs" "$DEST/config.json" \
             || echo "Gardien : mise à jour du réglage des ventilateurs impossible (l'ancien reste en place)."
     fi
     # (re)démarre la surveillance et l'icône avec la nouvelle version

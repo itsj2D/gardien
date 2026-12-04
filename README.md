@@ -1,3 +1,5 @@
+<p align="center"><b>Français</b> · <a href="README.en.md">English</a></p>
+
 <p align="center"><img src="barre/logo.svg" width="96" alt="Logo de Gardien"></p>
 
 <h1 align="center">Gardien</h1>
@@ -26,6 +28,7 @@ et freine les programmes trop gourmands. Depuis la barre des menus.</p>
 - **Les ventilateurs** : réglage de leur vitesse minimale si le Mac en a (testé sur Mac Intel ; expérimental
   sur puce Apple). Sur un Mac sans ventilateur, la fonction n'apparaît pas.
 - **Des notifications** au nom de Gardien ; un clic ouvre le Journal.
+- **En français ou en anglais**, au choix (voir [Langue](#langue)).
 
 ## Installation
 
@@ -40,6 +43,21 @@ et freine les programmes trop gourmands. Depuis la barre des menus.</p>
 
 Gardien a besoin des outils de ligne de commande d'Apple (pour `python3`). S'ils manquent, l'installation
 s'arrête et indique quoi faire : `xcode-select --install`.
+
+## Langue
+
+Gardien parle français ou anglais : l'app, son menu, ses notifications et la commande `gardien`.
+
+- **À l'installation** : l'étape « Type d'installation » propose Français ou English. La langue du Mac est
+  cochée d'avance (le français si c'est la langue principale du Mac, sinon l'anglais), y compris lors d'une
+  mise à jour : vérifiez la case. Une mise à jour garde tous vos autres réglages.
+- **Ensuite, sans réinstaller** : Paramètres › Général › Langue, ou dans le Terminal `gardien langue en`
+  (ou `fr`). L'icône et la fenêtre changent de langue en quelques secondes.
+
+Le choix est enregistré dans `~/.gardien/config.json` (clé `langue`). Sans langue enregistrée (installation
+d'avant ce choix, mise à jour sans l'installeur, ou aucun réglage), Gardien prend la langue du Mac. Les lignes déjà écrites dans le journal restent dans leur langue d'origine. Les commandes
+françaises (`gardien statut`…) marchent dans les deux langues, et ont un équivalent anglais
+(`gardien status`…).
 
 ## Authenticité
 
@@ -64,6 +82,7 @@ gardien journal             # les dernières actions
 gardien pause 30            # pause de 30 minutes (gardien reprendre pour relancer)
 gardien proteger NOM        # ne jamais toucher à NOM
 gardien ventilateurs auto   # ventilateurs gérés par macOS
+gardien langue en           # Gardien en anglais (fr pour revenir au français)
 gardien version             # version, auteur et signature
 gardien aide                # toutes les commandes
 ```
@@ -89,7 +108,9 @@ Une app construite sans la clé de signature d'itsj2D est signée localement et 
 | `barre/GardienVentilateurs.m` | le programme d'aide des ventilateurs (administrateur) |
 | `barre/smc.h` | lecture des capteurs et des ventilateurs (puce SMC) |
 | `barre/Securite.h` | contrôle de la signature et de l'intégrité |
-| `barre/paquet/` | textes et scripts de l'installeur |
+| `barre/Langue.h`, `barre/Langue.m` | la langue de l'app et sa table de textes en anglais |
+| `barre/verifier-textes.py` | vérifie qu'aucun texte n'est oublié dans les tables anglaises |
+| `barre/paquet/` | textes (`fr.lproj`, `en.lproj`) et scripts de l'installeur |
 
 ## Désinstaller
 
@@ -104,4 +125,5 @@ sudo rm /usr/local/bin/gardien
 ## Licence
 
 © 2026 itsj2D. Tous droits réservés. Le code est public pour la transparence, mais aucune réutilisation,
-modification ou redistribution n'est permise sans l'accord écrit d'itsj2D. Voir [LICENSE](LICENSE).
+modification ou redistribution n'est permise sans l'accord écrit d'itsj2D. Voir [LICENSE](LICENSE)
+(traduction anglaise : [LICENSE.en](LICENSE.en) ; seul le texte français fait foi).

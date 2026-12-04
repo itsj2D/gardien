@@ -1,0 +1,27 @@
+Gardien
+Copyright © 2026 itsj2D. All rights reserved.
+
+This is an English translation of the LICENSE file, provided for convenience. The French version is the
+only authoritative text: in case of any difference, the French version prevails.
+
+Gardien (the application, its helper, its scripts, its logo and its source code) is the exclusive
+property of itsj2D.
+
+Permitted use
+  Anyone who received Gardien directly from itsj2D may install and use it on their own Macs, for
+  personal or professional purposes.
+
+Prohibited without the written consent of itsj2D
+  - copying, publishing or redistributing Gardien, in whole or in part;
+  - modifying it, decompiling it or creating a derivative work from it;
+  - selling it, renting it out or incorporating it into another product;
+  - removing or altering the copyright notices, the itsj2D signature or this file.
+
+Authenticity
+  Official versions are signed "itsj2D" and each package comes with its SHA-256 fingerprint
+  (.sha256 file). An app whose signature is not intact has been modified after its publication:
+  do not use it.
+
+Warranty
+  Gardien is provided "as is", without warranty of any kind. itsj2D cannot be held liable for damages
+  arising from its use, including files deleted at your request or the adjustment of the fans.

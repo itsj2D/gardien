@@ -18,6 +18,9 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$ICI/Info.plist" "$APP/Contents/Info.plist"
 cp "$ICI/Gardien.icns" "$APP/Contents/Resources/Gardien.icns"   # logo : barre/logo.svg
 cp "$RACINE/LICENSE" "$APP/Contents/Resources/LICENSE.txt"
+cp "$RACINE/LICENSE.en" "$APP/Contents/Resources/LICENSE.en.txt"     # traduction ; le texte français fait foi
+# textes anglais : signale les oublis (sans bloquer la construction)
+/usr/bin/python3 "$ICI/verifier-textes.py" || echo "Attention : des textes ne sont pas traduits (voir ci-dessus)." >&2
 # version (lue dans gardien.py) et empreintes SHA-256 des scripts livrés avec cette app : l'app vérifie
 # ainsi que ~/.gardien/gardien.py n'a pas été modifié. Info.plist est scellé par la signature.
 P="$APP/Contents/Info.plist"
@@ -27,7 +30,7 @@ plutil -replace GardienEmpreintes -json "{\"gardien.py\": \"$(shasum -a 256 "$RA
     \"ventilateurs-installer.sh\": \"$(shasum -a 256 "$ICI/ventilateurs-installer.sh" | cut -d' ' -f1)\"}" "$P"
 xcrun clang $ARCHS -O2 -fobjc-arc -mmacosx-version-min=14.0 -Wall -Wno-unused-parameter \
     -framework Cocoa -framework IOKit -framework UniformTypeIdentifiers -framework UserNotifications -framework Security \
-    -o "$APP/Contents/MacOS/GardienBarre" "$ICI/GardienBarre.m" "$ICI/Gestionnaire.m"
+    -o "$APP/Contents/MacOS/GardienBarre" "$ICI/GardienBarre.m" "$ICI/Gestionnaire.m" "$ICI/Langue.m"
 # programme d'aide des ventilateurs (installé à part, en root : gardien ventilateurs installer)
 xcrun clang $ARCHS -O2 -fobjc-arc -mmacosx-version-min=14.0 -Wall \
     -framework Foundation -framework IOKit \

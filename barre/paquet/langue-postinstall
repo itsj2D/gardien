@@ -1,0 +1,54 @@
+#!/bin/bash
+# © 2026 itsj2D. Tous droits réservés.
+# Choix « Langue de Gardien » de l'installeur : barre/paquet.sh en fait deux petits paquets sans fichiers
+# (français, anglais) ; seul celui qui est coché s'installe et lance ce script, où @LANGUE@ vaut fr ou en.
+# Il enregistre la langue dans ~/.gardien/config.json (clé « langue ») sans toucher aux autres réglages.
+# Il passe après le paquet principal : ~/.gardien/gardien.py est donc déjà la nouvelle version, et l'icône
+# comme la surveillance, déjà démarrées, suivent le changement d'elles-mêmes.
+# Pour un essai à blanc : GARDIEN_TEST_MAISON=/un/dossier postinstall
+set -u
+LANGUE="@LANGUE@"
+
+UTILISATEUR="$(/usr/bin/stat -f %Su /dev/console)"
+if [ -n "${GARDIEN_TEST_MAISON:-}" ]; then
+    UTILISATEUR="$(/usr/bin/id -un)"
+    MAISON="$GARDIEN_TEST_MAISON"
+else
+    case "$UTILISATEUR" in ""|root|loginwindow)
+        echo "Gardien : aucun utilisateur connecté, langue non enregistrée."; exit 0 ;;
+    esac
+    MAISON="$(/usr/bin/dscl . -read "/Users/$UTILISATEUR" NFSHomeDirectory | /usr/bin/awk '{print $2}')"
+fi
+UID_U="$(/usr/bin/id -u "$UTILISATEUR")"
+DEST="$MAISON/.gardien"
+
+comme_utilisateur() {
+    if [ -n "${GARDIEN_TEST_MAISON:-}" ]; then HOME="$MAISON" "$@"
+    else /bin/launchctl asuser "$UID_U" /usr/bin/sudo -u "$UTILISATEUR" -H "$@"; fi
+}
+
+# « gardien langue » : vérifie, enregistre, et traduit aussi les textes d'aide de config.json
+if [ -f "$DEST/gardien.py" ] && comme_utilisateur /usr/bin/python3 "$DEST/gardien.py" langue "$LANGUE"; then
+    exit 0
+fi
+# sinon (gardien.py absent ou trop ancien) : la clé seule, ajoutée à config.json (créé s'il manque)
+comme_utilisateur /bin/mkdir -p "$DEST"
+comme_utilisateur /usr/bin/python3 - "$DEST/config.json" "$LANGUE" <<'PY'
+import json, os, sys
+chemin, langue = sys.argv[1], sys.argv[2]
+try:
+    with open(chemin, encoding="utf-8") as f:
+        reglages = json.load(f)
+except FileNotFoundError:
+    reglages = {}
+except ValueError:
+    sys.exit("Gardien : %s illisible, langue non enregistrée." % chemin)
+if not isinstance(reglages, dict):
+    sys.exit("Gardien : %s inattendu, langue non enregistrée." % chemin)
+reglages["langue"] = langue
+with open(chemin + ".tmp", "w", encoding="utf-8") as f:
+    json.dump(reglages, f, ensure_ascii=False, indent=2)
+os.replace(chemin + ".tmp", chemin)
+print("Gardien : langue %s enregistrée dans %s" % (langue, chemin))
+PY
+exit 0

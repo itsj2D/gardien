@@ -27,7 +27,7 @@ static NSImage *imageBarre(NSDictionary *s, BOOL perime, BOOL alerte, BOOL enPau
     NSFont *fTemp = [NSFont monospacedDigitSystemFontOfSize:11 weight:NSFontWeightSemibold];
     CGFloat largeurLab = MAX([@"CPU" sizeWithAttributes:@{NSFontAttributeName: fLab}].width,
                              [@"RAM" sizeWithAttributes:@{NSFontAttributeName: fLab}].width);
-    CGFloat largeurVal = [@"100 %" sizeWithAttributes:@{NSFontAttributeName: fVal}].width;
+    CGFloat largeurVal = [pourcent(100) sizeWithAttributes:@{NSFontAttributeName: fVal}].width;
     const NSInteger nb = 17;
     const CGFloat lb = 2, ec = 1;
     CGFloat largeurGraph = nb * (lb + ec) - ec;
@@ -119,10 +119,10 @@ static NSImage *imageBarre(NSDictionary *s, BOOL perime, BOOL alerte, BOOL enPau
         [s drawAtPoint:NSMakePoint(droite - s.size.width, y + 3)];
     };
 
-    etiquette(@"Processeur", lignes[0]);
-    etiquette(@"Température", lignes[1]);
-    etiquette(@"Mémoire", lignes[2]);
-    etiquette(@"Stockage", lignes[3]);
+    etiquette(T(@"Processeur"), lignes[0]);
+    etiquette(T(@"Température"), lignes[1]);
+    etiquette(T(@"Mémoire"), lignes[2]);
+    etiquette(T(@"Stockage"), lignes[3]);
 
     // La température ne dépend pas de gardien.py : elle s'affiche même s'il ne répond pas.
     if (!isnan(self.temperature)) {
@@ -134,10 +134,10 @@ static NSImage *imageBarre(NSDictionary *s, BOOL perime, BOOL alerte, BOOL enPau
         dessinerHistorique(hauteurs, cols, 40, xGraph, lignes[1], 20, 2, 1);
         valeur([NSString stringWithFormat:@"%ld °C", lround(self.temperature)],
                couleur(niveauTemperature(self.temperature, YES)),
-               isnan(self.ventilateur) ? @"" : [NSString stringWithFormat:@" · %@ tr/min", milliers(self.ventilateur)],
+               isnan(self.ventilateur) ? @"" : [NSString stringWithFormat:T(@" · %@ tr/min"), milliers(self.ventilateur)],
                lignes[1]);
     } else {
-        valeur(@"–", gris, @"  indisponible", lignes[1]);
+        valeur(@"–", gris, T(@"  indisponible"), lignes[1]);
     }
 
     NSDictionary *s = self.statut;
@@ -145,7 +145,7 @@ static NSImage *imageBarre(NSDictionary *s, BOOL perime, BOOL alerte, BOOL enPau
         dessinerHistorique(repetition(@5, 40), repetition(gris, 40), 40, xGraph, lignes[0], 20, 2, 1);
         dessinerHistorique(repetition(@5, 40), repetition(gris, 40), 40, xGraph, lignes[2], 20, 2, 1);
         valeur(@"–", gris, @"", lignes[0]);
-        valeur(@"–", gris, @"  Gardien ne répond pas", lignes[2]);
+        valeur(@"–", gris, T(@"  Gardien ne répond pas"), lignes[2]);
         valeur(@"–", gris, @"", lignes[3]);
         return;
     }
@@ -157,7 +157,7 @@ static NSImage *imageBarre(NSDictionary *s, BOOL perime, BOOL alerte, BOOL enPau
 
     dessinerHistorique(histRAM, couleursEtats(A(ram[@"hist_etat"])), 40, xGraph, lignes[2], 20, 2, 1);
     valeur(pourcent(N(ram[@"pct"], 0)), couleur(niveauDe(S(ram[@"etat"]))),
-           [NSString stringWithFormat:@" · %@ / %@ Go", fr(N(ram[@"utilise_go"], 0), 1), fr(N(ram[@"total_go"], 0), 0)],
+           [NSString stringWithFormat:T(@" · %@ / %@ Go"), decimales(N(ram[@"utilise_go"], 0), 1), decimales(N(ram[@"total_go"], 0), 0)],
            lignes[2]);
 
     NSRect piste = NSMakeRect(xGraph, lignes[3] + 6, 119, 8);
@@ -170,8 +170,8 @@ static NSImage *imageBarre(NSDictionary *s, BOOL perime, BOOL alerte, BOOL enPau
         plein.size.width = piste.size.width * MAX(0, MIN(1, 1 - libre.doubleValue / totalDisque.doubleValue));
         [couleur(n) setFill];
         [[NSBezierPath bezierPathWithRoundedRect:plein xRadius:4 yRadius:4] fill];
-        valeur([NSString stringWithFormat:@"%@ Go", fr(libre.doubleValue, libre.doubleValue < 100 ? 1 : 0)], couleur(n),
-               [NSString stringWithFormat:@" libres / %ld", lround(totalDisque.doubleValue)], lignes[3]);
+        valeur([NSString stringWithFormat:T(@"%@ Go"), decimales(libre.doubleValue, libre.doubleValue < 100 ? 1 : 0)], couleur(n),
+               [NSString stringWithFormat:T(@" libres / %ld"), lround(totalDisque.doubleValue)], lignes[3]);
     } else {
         valeur(@"?", gris, @"", lignes[3]);
     }
@@ -244,14 +244,15 @@ static Cible *cibleDepuis(NSDictionary *d, NSString *cleQuestion) {
     NSMutableParagraphStyle *ps = [NSMutableParagraphStyle new];
     ps.alignment = NSTextAlignmentCenter;
     ps.paragraphSpacing = 4;
-    NSString *texte = [NSString stringWithFormat:@"Conçu et développé par %@\n\n%@\nCertificat SHA-256 :\n%@\n\ngardien.py : %@",
-                       AUTEUR_GARDIEN, texteSignature(s), [s[@"certificat"] length] ? s[@"certificat"] : @"aucun",
-                       !py ? @"empreinte inconnue" : py.boolValue ? @"conforme" : @"MODIFIÉ depuis l'installation"];
+    NSString *texte = [NSString stringWithFormat:T(@"Conçu et développé par %@\n\n%@\nCertificat SHA-256 :\n%@\n\ngardien.py : %@"),
+                       AUTEUR_GARDIEN, texteSignature(s), [s[@"certificat"] length] ? s[@"certificat"] : T(@"aucun"),
+                       !py ? T(@"empreinte inconnue") : py.boolValue ? T(@"conforme") : T(@"MODIFIÉ depuis l'installation")];
     NSAttributedString *credits = [[NSAttributedString alloc] initWithString:texte attributes:@{
         NSFontAttributeName: [NSFont systemFontOfSize:11], NSForegroundColorAttributeName: NSColor.secondaryLabelColor,
         NSParagraphStyleAttributeName: ps}];
     [NSApp activateIgnoringOtherApps:YES];
     [NSApp orderFrontStandardAboutPanelWithOptions:@{NSAboutPanelOptionApplicationName: @"Gardien",
+                                                     @"Copyright": copyrightGardien(),      // sinon celui d'Info.plist (français)
                                                      NSAboutPanelOptionCredits: credits}];
 }
 
@@ -259,15 +260,15 @@ static Cible *cibleDepuis(NSDictionary *d, NSString *cleQuestion) {
 - (void)verifierAuthenticite {
     Authenticite a = (Authenticite)[signatureApp()[@"etat"] integerValue];
     NSNumber *py = gardienPyConforme(DOSSIER);
-    NSString *alerte = a == AuthModifiee ? @"L'app Gardien a été modifiée après sa signature par itsj2D. Réinstallez la version officielle."
-                     : a == AuthAutreSignataire ? @"Cette copie de Gardien n'est pas signée par itsj2D."
-                     : (py && !py.boolValue) ? @"Le script gardien.py a été modifié depuis l'installation. Réinstallez Gardien s'il ne s'agit pas de vous."
+    NSString *alerte = a == AuthModifiee ? T(@"L'app Gardien a été modifiée après sa signature par itsj2D. Réinstallez la version officielle.")
+                     : a == AuthAutreSignataire ? T(@"Cette copie de Gardien n'est pas signée par itsj2D.")
+                     : (py && !py.boolValue) ? T(@"Le script gardien.py a été modifié depuis l'installation. Réinstallez Gardien s'il ne s'agit pas de vous.")
                      : nil;
     if (!alerte) return;
     NSLog(@"Gardien : %@", alerte);
     __weak Barre *f = self;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
-        [f notifier:@"Gardien : authenticité" texte:alerte];
+        [f notifier:T(@"Gardien : authenticité") texte:alerte];
     });
 }
 
@@ -335,7 +336,8 @@ static Cible *cibleDepuis(NSDictionary *d, NSString *cleQuestion) {
     fini();
 }
 
-/// Menu (invisible) qui donne Cmd+W, Cmd+C, Cmd+V… à la fenêtre de réglages.
+/// Menu (invisible) qui donne Cmd+W, Cmd+C, Cmd+V… à la fenêtre de réglages. Ses titres ne s'affichent
+/// jamais (l'app n'a pas de barre de menus) : ils ne sont pas traduits.
 - (void)installerMenuPrincipal {
     NSMenu *principal = [NSMenu new];
     NSMenuItem *app = [NSMenuItem new];
@@ -410,6 +412,7 @@ static Cible *cibleDepuis(NSDictionary *d, NSString *cleQuestion) {
 }
 
 - (void)tic {
+    [self verifierLangue];
     BOOL change = [self lire:NO];
     if (-[self.dateTemperature timeIntervalSinceNow] >= 4.5) {
         long avant = isnan(self.temperature) ? -1 : lround(self.temperature);
@@ -425,6 +428,25 @@ static Cible *cibleDepuis(NSDictionary *d, NSString *cleQuestion) {
         [self actualiserIcone];
     }
     if (self.menuOuvert) [self rafraichirEntete];
+}
+
+/// config.json a changé de langue (Paramètres › Général, « gardien langue », installeur) : l'icône, le menu et la
+/// fenêtre passent dans la nouvelle langue, sans relancer l'app. Attend qu'aucune alerte ni feuille ne soit ouverte.
+- (void)verifierLangue {
+    if (actualiserLangue()) self.langueAChanger = YES;
+    if (!self.langueAChanger || NSApp.modalWindow || self.gestionnaire.fenetre.attachedSheet || self.menuOuvert) return;
+    self.langueAChanger = NO;
+    [self actualiserIcone];                      // bulle d'aide ; le menu est refait à chaque ouverture
+    Gestionnaire *ancien = self.gestionnaire;
+    if (!ancien) return;
+    NSString *page = ancien.page ?: @"proc";
+    NSRect cadre = ancien.fenetre.frame;
+    BOOL visible = ancien.fenetre.isVisible;
+    self.gestionnaire = nil;
+    [ancien.fenetre close];                      // enregistre ce qui restait à enregistrer
+    if (!visible) return;
+    [self ouvrirGestionnaire:page];
+    [self.gestionnaire.fenetre setFrame:cadre display:YES];
 }
 
 - (void)rafraichirEntete {
@@ -444,13 +466,13 @@ static Cible *cibleDepuis(NSDictionary *d, NSString *cleQuestion) {
     NSMutableString *t;
     if (self.statut && !self.perime) {
         NSDictionary *cpu = D(self.statut[@"cpu"]), *ram = D(self.statut[@"ram"]), *disque = D(self.statut[@"disque"]);
-        t = [NSMutableString stringWithFormat:@"Gardien · processeur %@ · mémoire %@",
+        t = [NSMutableString stringWithFormat:T(@"Gardien · processeur %@ · mémoire %@"),
                                               pourcent(N(cpu[@"total"], 0)), pourcent(N(ram[@"pct"], 0))];
         NSNumber *libre = NumOuNil(disque[@"libre_go"]);
-        if (libre) [t appendFormat:@" · %@ Go libres", fr(libre.doubleValue, 1)];
-        if (enPause) [t appendString:@" · en pause"];
+        if (libre) [t appendFormat:T(@" · %@ Go libres"), decimales(libre.doubleValue, 1)];
+        if (enPause) [t appendString:T(@" · en pause")];
     } else {
-        t = [NSMutableString stringWithString:@"Gardien ne répond pas"];
+        t = [NSMutableString stringWithString:T(@"Gardien ne répond pas")];
     }
     if (!isnan(self.temperature)) [t appendFormat:@" · %ld °C", lround(self.temperature)];
     self.item.button.toolTip = t;
@@ -498,16 +520,16 @@ static Cible *cibleDepuis(NSDictionary *d, NSString *cleQuestion) {
 - (NSMenu *)sousMenuPour:(Cible *)c protege:(BOOL)protege laisser:(BOOL)laisser {
     NSMenu *m = [NSMenu new];
     m.autoenablesItems = NO;
-    [m addItem:[self entree:[@"Fermer " stringByAppendingString:joliNom(c.nom)] action:@selector(fermer:) cible:c]];
+    [m addItem:[self entree:[NSString stringWithFormat:T(@"Fermer %@"), joliNom(c.nom)] action:@selector(fermer:) cible:c]];
     if (protege) {
-        [m addItem:[self info:@"Protégé : Gardien n'y touche pas" heure:nil]];
+        [m addItem:[self info:T(@"Protégé : Gardien n'y touche pas") heure:nil]];
     } else {
-        [m addItem:[self entree:@"Toujours fermer (marquer inutile)" action:@selector(toujoursFermer:) cible:c]];
-        [m addItem:[self entree:@"Ne jamais y toucher (protéger)" action:@selector(proteger:) cible:c]];
+        [m addItem:[self entree:T(@"Toujours fermer (marquer inutile)") action:@selector(toujoursFermer:) cible:c]];
+        [m addItem:[self entree:T(@"Ne jamais y toucher (protéger)") action:@selector(proteger:) cible:c]];
     }
     if (laisser) {
         [m addItem:NSMenuItem.separatorItem];
-        [m addItem:[self entree:@"Laisser ouverte" action:@selector(laisserOuverte:) cible:c]];
+        [m addItem:[self entree:T(@"Laisser ouverte") action:@selector(laisserOuverte:) cible:c]];
     }
     return m;
 }
@@ -521,10 +543,10 @@ static Cible *cibleDepuis(NSDictionary *d, NSString *cleQuestion) {
         initWithString:tronquer(joliNom(S(a[@"nom"])), 26)
             attributes:@{NSFontAttributeName: police, NSParagraphStyleAttributeName: ps}];
     NSString *categorie = S(a[@"categorie"]), *etat = S(a[@"etat"]), *etiquetteApp = nil;
-    if ([categorie isEqualToString:@"protege"]) etiquetteApp = @"protégé";
-    else if ([etat isEqualToString:@"plafonne"]) etiquetteApp = @"plafonné";
-    else if ([etat isEqualToString:@"ralenti"]) etiquetteApp = @"ralenti";
-    else if ([categorie isEqualToString:@"inutile"]) etiquetteApp = @"inutile";
+    if ([categorie isEqualToString:@"protege"]) etiquetteApp = T(@"protégé");
+    else if ([etat isEqualToString:@"plafonne"]) etiquetteApp = T(@"plafonné");
+    else if ([etat isEqualToString:@"ralenti"]) etiquetteApp = T(@"ralenti");
+    else if ([categorie isEqualToString:@"inutile"]) etiquetteApp = T(@"inutile");
     if (etiquetteApp) {
         [s appendAttributedString:[[NSAttributedString alloc]
             initWithString:[@"  " stringByAppendingString:etiquetteApp]
@@ -549,8 +571,8 @@ static Cible *cibleDepuis(NSDictionary *d, NSString *cleQuestion) {
     NSDictionary *s = self.statut;
     if (!s || self.perime) {
         [menu addItem:NSMenuItem.separatorItem];
-        [menu addItem:[self info:@"Gardien ne répond pas (il est peut-être arrêté)." heure:nil]];
-        [menu addItem:[self entree:@"Relancer Gardien" action:@selector(relancer:) cible:nil]];
+        [menu addItem:[self info:T(@"Gardien ne répond pas (il est peut-être arrêté).") heure:nil]];
+        [menu addItem:[self entree:T(@"Relancer Gardien") action:@selector(relancer:) cible:nil]];
         [self ajouterBas:NO];
         return;
     }
@@ -559,11 +581,11 @@ static Cible *cibleDepuis(NSDictionary *d, NSString *cleQuestion) {
     if (pause) {
         NSNumber *jusqua = NumOuNil(pause[@"jusqua"]);
         [menu addItem:NSMenuItem.separatorItem];
-        [menu addItem:[self info:jusqua ? [NSString stringWithFormat:@"En pause jusqu'à %@ : Gardien n'agit plus",
+        [menu addItem:[self info:jusqua ? [NSString stringWithFormat:T(@"En pause jusqu'à %@ : Gardien n'agit plus"),
                                                                      heure(jusqua.doubleValue)]
-                                        : @"En pause : Gardien n'agit plus"
+                                        : T(@"En pause : Gardien n'agit plus")
                            heure:nil image:symbole(@"pause.circle.fill", NSColor.systemIndigoColor, 14, NSFontWeightRegular)]];
-        [menu addItem:[self entree:@"Reprendre la surveillance" action:@selector(reprendre:) cible:nil]];
+        [menu addItem:[self entree:T(@"Reprendre la surveillance") action:@selector(reprendre:) cible:nil]];
     }
 
     NSArray *questions = [self questionsVisibles];
@@ -583,7 +605,7 @@ static Cible *cibleDepuis(NSDictionary *d, NSString *cleQuestion) {
     NSArray *apps = A(s[@"apps"]);
     if (apps.count) {
         [menu addItem:NSMenuItem.separatorItem];
-        [menu addItem:[NSMenuItem sectionHeaderWithTitle:@"Plus gros consommateurs"]];
+        [menu addItem:[NSMenuItem sectionHeaderWithTitle:T(@"Plus gros consommateurs")]];
         for (id a in apps) {
             if (!D(a)) continue;
             NSMenuItem *i = [self entree:S(a[@"nom"]) action:nil cible:nil];
@@ -598,11 +620,11 @@ static Cible *cibleDepuis(NSDictionary *d, NSString *cleQuestion) {
     NSArray *recentes = A(s[@"recentes"]);
     if (recentes.count) {
         [menu addItem:NSMenuItem.separatorItem];
-        [menu addItem:[NSMenuItem sectionHeaderWithTitle:@"Dernières actions de Gardien"]];
+        [menu addItem:[NSMenuItem sectionHeaderWithTitle:T(@"Dernières actions de Gardien")]];
         NSUInteger debut = recentes.count > 4 ? recentes.count - 4 : 0;
         for (NSUInteger k = debut; k < recentes.count; k++) {
             NSDictionary *ev = evenementJournal(S(recentes[k]));      // « HH:MM:SS  ▼ message »
-            NSString *texte = [ev[@"sous"] length] ? [NSString stringWithFormat:@"%@ : %@", ev[@"titre"], ev[@"sous"]] : ev[@"titre"];
+            NSString *texte = [ev[@"sous"] length] ? [NSString stringWithFormat:T(@"%@ : %@"), ev[@"titre"], ev[@"sous"]] : ev[@"titre"];
             [menu addItem:[self info:tronquer(texte, 58) heure:[ev[@"heure"] length] ? ev[@"heure"] : nil
                                image:symbole(ev[@"symbole"], ev[@"couleur"], 12, NSFontWeightSemibold)]];
         }
@@ -614,37 +636,37 @@ static Cible *cibleDepuis(NSDictionary *d, NSString *cleQuestion) {
     NSMenu *menu = self.menu;
     [menu addItem:NSMenuItem.separatorItem];
     if (!enPause && !self.perime) {
-        NSMenuItem *p = [self entree:@"Mettre Gardien en pause" action:nil cible:nil];
+        NSMenuItem *p = [self entree:T(@"Mettre Gardien en pause") action:nil cible:nil];
         NSMenu *m = [NSMenu new];
         m.autoenablesItems = NO;
-        [m addItem:[self entree:@"15 minutes" action:@selector(pause:) cible:@"15"]];
-        [m addItem:[self entree:@"1 heure" action:@selector(pause:) cible:@"60"]];
-        [m addItem:[self entree:@"Jusqu'à ce que je reprenne" action:@selector(pause:) cible:nil]];
+        [m addItem:[self entree:T(@"15 minutes") action:@selector(pause:) cible:@"15"]];
+        [m addItem:[self entree:T(@"1 heure") action:@selector(pause:) cible:@"60"]];
+        [m addItem:[self entree:T(@"Jusqu'à ce que je reprenne") action:@selector(pause:) cible:nil]];
         p.submenu = m;
         [menu addItem:p];
     }
     NSDictionary *vent = D(self.statut[@"ventilateurs"]);
     if (vent && !self.perime && nombreVentilateurs() > 0) [menu addItem:[self menuVentilateurs:vent]];   // Mac sans ventilateur : rien
-    NSMenuItem *g = [self entree:@"Gestionnaire Gardien…" action:@selector(ouvrirProcessus:) cible:nil];
+    NSMenuItem *g = [self entree:T(@"Gestionnaire Gardien…") action:@selector(ouvrirProcessus:) cible:nil];
     g.image = symbole(@"rectangle.stack", nil, 13, NSFontWeightRegular);
     [menu addItem:g];
-    [menu addItem:[self entree:@"Journal complet…" action:@selector(ouvrirJournal:) cible:nil]];
-    NSMenuItem *r = [self entree:@"Réglages…" action:@selector(ouvrirReglages:) cible:nil];
+    [menu addItem:[self entree:T(@"Journal complet…") action:@selector(ouvrirJournal:) cible:nil]];
+    NSMenuItem *r = [self entree:T(@"Réglages…") action:@selector(ouvrirReglages:) cible:nil];
     r.keyEquivalent = @",";
     [menu addItem:r];
     [menu addItem:NSMenuItem.separatorItem];
-    [menu addItem:[self entree:@"À propos de Gardien" action:@selector(aPropos:) cible:nil]];
-    NSMenuItem *q = [self entree:@"Quitter" action:@selector(quitter:) cible:nil];
+    [menu addItem:[self entree:T(@"À propos de Gardien") action:@selector(aPropos:) cible:nil]];
+    NSMenuItem *q = [self entree:T(@"Quitter") action:@selector(quitter:) cible:nil];
     q.keyEquivalent = @"q";
     [menu addItem:q];
 }
 
 - (NSMenuItem *)menuVentilateurs:(NSDictionary *)vent {
-    NSMenuItem *vi = [self entree:@"Ventilateurs" action:nil cible:nil];
+    NSMenuItem *vi = [self entree:T(@"Ventilateurs") action:nil cible:nil];
     NSMenu *vm = [NSMenu new];
     vm.autoenablesItems = NO;
     if (![vent[@"installe"] boolValue]) {
-        [vm addItem:[self entree:@"Installer le réglage des ventilateurs…" action:@selector(ouvrirReglagesVentilos:) cible:nil]];
+        [vm addItem:[self entree:T(@"Installer le réglage des ventilateurs…") action:@selector(ouvrirReglagesVentilos:) cible:nil]];
         vi.submenu = vm;
         return vi;
     }
@@ -655,10 +677,10 @@ static Cible *cibleDepuis(NSDictionary *d, NSString *cleQuestion) {
     double tr = N(vent[@"tr_min"], 0);
     NSMutableParagraphStyle *ps = [NSMutableParagraphStyle new];
     ps.tabStops = @[[[NSTextTab alloc] initWithTextAlignment:NSTextAlignmentRight location:200 options:@{}]];
-    NSArray *choix = @[@[@"Automatique", @"macOS décide", @"auto"],
-                       @[@"Modéré", [NSString stringWithFormat:@"%@ tr/min", milliers(modere)], [NSString stringWithFormat:@"%ld", lround(modere)]],
-                       @[@"Fort", [NSString stringWithFormat:@"%@ tr/min", milliers(fort)], [NSString stringWithFormat:@"%ld", lround(fort)]],
-                       @[@"Maximum", [NSString stringWithFormat:@"%@ tr/min", milliers(maxi)],
+    NSArray *choix = @[@[T(@"Automatique"), T(@"macOS décide"), @"auto"],
+                       @[T(@"Modéré"), [NSString stringWithFormat:T(@"%@ tr/min"), milliers(modere)], [NSString stringWithFormat:@"%ld", lround(modere)]],
+                       @[T(@"Fort"), [NSString stringWithFormat:T(@"%@ tr/min"), milliers(fort)], [NSString stringWithFormat:@"%ld", lround(fort)]],
+                       @[T(@"Maximum"), [NSString stringWithFormat:T(@"%@ tr/min"), milliers(maxi)],
                          [NSString stringWithFormat:@"%ld", lround(maxi)]]];
     for (NSUInteger k = 0; k < choix.count; k++) {
         NSArray *c = choix[k];
@@ -675,7 +697,7 @@ static Cible *cibleDepuis(NSDictionary *d, NSString *cleQuestion) {
         if (k == 0) [vm addItem:NSMenuItem.separatorItem];
     }
     [vm addItem:NSMenuItem.separatorItem];
-    [vm addItem:[self entree:@"Réglage précis…" action:@selector(ouvrirReglagesVentilos:) cible:nil]];
+    [vm addItem:[self entree:T(@"Réglage précis…") action:@selector(ouvrirReglagesVentilos:) cible:nil]];
     vi.submenu = vm;
     return vi;
 }
@@ -746,10 +768,10 @@ static Cible *cibleDepuis(NSDictionary *d, NSString *cleQuestion) {
         NSDictionary *d = lireReglages();
         if (!d) {
             NSAlert *a = [NSAlert new];
-            a.messageText = @"Impossible de lire les réglages de Gardien";
-            a.informativeText = [NSString stringWithFormat:@"Le fichier %@ est peut-être abîmé.", F_CONFIG];
-            [a addButtonWithTitle:@"Ouvrir le fichier"];
-            [a addButtonWithTitle:@"Annuler"];
+            a.messageText = T(@"Impossible de lire les réglages de Gardien");
+            a.informativeText = [NSString stringWithFormat:T(@"Le fichier %@ est peut-être abîmé."), F_CONFIG];
+            [a addButtonWithTitle:T(@"Ouvrir le fichier")];
+            [a addButtonWithTitle:T(@"Annuler")];
             [NSApp activateIgnoringOtherApps:YES];
             if ([a runModal] == NSAlertFirstButtonReturn) ouvrirAvec(@"TextEdit", F_CONFIG);
             return;
@@ -759,7 +781,10 @@ static Cible *cibleDepuis(NSDictionary *d, NSString *cleQuestion) {
     [self.gestionnaire montrerPage:page];
 }
 
-- (void)fermerGestionnaire { self.gestionnaire = nil; }
+/// La fenêtre `g` s'est fermée (sans effet si un autre Gestionnaire l'a déjà remplacée, ex. changement de langue).
+- (void)fermerGestionnaire:(Gestionnaire *)g {
+    if (self.gestionnaire == g) self.gestionnaire = nil;
+}
 
 /// Ouvrir l'app depuis le Finder ou le Dock (déjà lancée) : on montre le Gestionnaire.
 - (BOOL)applicationShouldHandleReopen:(NSApplication *)app hasVisibleWindows:(BOOL)visibles {
@@ -816,7 +841,7 @@ static Cible *cibleDepuis(NSDictionary *d, NSString *cleQuestion) {
                 if (ensuite) ensuite();
             } else {
                 NSAlert *a = [NSAlert new];
-                a.messageText = @"Gardien n'a pas pu le faire";
+                a.messageText = T(@"Gardien n'a pas pu le faire");
                 a.informativeText = [texte stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
                 [NSApp activateIgnoringOtherApps:YES];
                 [a runModal];
@@ -885,6 +910,7 @@ static int apercu(NSString *sortie) {
 }
 
 /// GardienBarre --diagnostic FICHIER : ce que ce Mac donne à lire (sondes, ventilateurs), pour adapter Gardien.
+/// Rapport technique destiné au développeur : il reste en français, quelle que soit la langue de l'app.
 static int diagnostic(NSString *chemin) {
     NSMutableString *r = [NSMutableString string];
     char modele[128] = "?";
@@ -923,7 +949,7 @@ static int diagnostic(NSString *chemin) {
     NSDictionary *sig = signatureApp();
     NSNumber *py = gardienPyConforme(DOSSIER);
     [r appendFormat:@"\nGardien %@ · %@\nSignature : %@ (certificat %@)\ngardien.py : %@\n",
-                    NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"], COPYRIGHT_GARDIEN, texteSignature(sig),
+                    NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"], copyrightGardien(), texteSignature(sig),
                     [sig[@"certificat"] length] ? sig[@"certificat"] : @"aucun",
                     !py ? @"empreinte inconnue" : py.boolValue ? @"conforme" : @"modifié"];
     // journal du programme d'aide des ventilateurs (méthode utilisée sur puce Apple, erreurs de la puce SMC)

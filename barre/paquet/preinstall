@@ -4,8 +4,11 @@
 # On vérifie sans jamais lancer /usr/bin/python3 (qui ouvrirait la fenêtre d'installation des outils).
 DEV="$(/usr/bin/xcode-select -p 2>/dev/null)"
 if [ -z "$DEV" ] || [ ! -x "$DEV/usr/bin/python3" ]; then
+    # la langue choisie n'est pas encore connue ici : message dans les deux langues
     echo "Gardien : outils de ligne de commande d'Apple absents. Lancez « xcode-select --install »" \
          "dans le Terminal, puis relancez l'installation." >&2
+    echo "Gardien: Apple's Command Line Tools are missing. Run \"xcode-select --install\" in Terminal," \
+         "then open the package again." >&2
     exit 1
 fi
 exit 0

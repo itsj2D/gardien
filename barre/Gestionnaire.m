@@ -325,7 +325,7 @@ static NSBezierPath *courbeDouce(NSArray<NSValue *> *pts) {
 static void dessinerCourbe(NSArray<NSNumber *> *vals, NSRect r, NSColor *c) {
     if (vals.count < 2) {
         NSDictionary *a = @{NSFontAttributeName: [NSFont systemFontOfSize:11], NSForegroundColorAttributeName: C_TEXTE2};
-        [@"Mesures en cours…" drawAtPoint:NSMakePoint(r.origin.x, NSMidY(r) - 7) withAttributes:a];
+        [T(@"Mesures en cours…") drawAtPoint:NSMakePoint(r.origin.x, NSMidY(r) - 7) withAttributes:a];
         return;
     }
     [C_SEPARATEUR setStroke];
@@ -941,16 +941,16 @@ static NSString *nomLisible(NSString *chemin) {
 }
 
 static NSDictionary<NSString *, NSString *> *descriptionsMacOS(void) {
-    return @{@"WindowServer": @"affichage de l'écran", @"kernel_task": @"noyau de macOS",
-             @"mds_stores": @"indexation Spotlight", @"mds": @"Spotlight", @"mdworker_shared": @"indexation Spotlight",
-             @"launchd": @"démarrage des services", @"coreaudiod": @"son", @"bluetoothd": @"Bluetooth",
-             @"backupd": @"Time Machine", @"photoanalysisd": @"analyse des photos", @"cloudd": @"iCloud",
-             @"bird": @"iCloud Drive", @"softwareupdated": @"mises à jour", @"trustd": @"certificats",
-             @"UsageTrackingAgent": @"Temps d'écran", @"NotificationCenter": @"notifications",
-             @"Dock": @"Dock", @"Finder": @"Finder", @"SystemUIServer": @"barre des menus",
-             @"ControlCenter": @"centre de contrôle", @"loginwindow": @"session", @"mediasharingd": @"partage multimédia",
-             @"rapportd": @"Continuité, AirDrop", @"sharingd": @"partage", @"airportd": @"Wi-Fi",
-             @"powerd": @"énergie", @"syspolicyd": @"sécurité", @"XprotectService": @"antivirus de macOS"};
+    return @{@"WindowServer": T(@"affichage de l'écran"), @"kernel_task": T(@"noyau de macOS"),
+             @"mds_stores": T(@"indexation Spotlight"), @"mds": @"Spotlight", @"mdworker_shared": T(@"indexation Spotlight"),
+             @"launchd": T(@"démarrage des services"), @"coreaudiod": T(@"son"), @"bluetoothd": @"Bluetooth",
+             @"backupd": @"Time Machine", @"photoanalysisd": T(@"analyse des photos"), @"cloudd": @"iCloud",
+             @"bird": @"iCloud Drive", @"softwareupdated": T(@"mises à jour"), @"trustd": T(@"certificats"),
+             @"UsageTrackingAgent": T(@"Temps d'écran"), @"NotificationCenter": T(@"notifications"),
+             @"Dock": @"Dock", @"Finder": @"Finder", @"SystemUIServer": T(@"barre des menus"),
+             @"ControlCenter": T(@"centre de contrôle"), @"loginwindow": T(@"session"), @"mediasharingd": T(@"partage multimédia"),
+             @"rapportd": T(@"Continuité, AirDrop"), @"sharingd": T(@"partage"), @"airportd": @"Wi-Fi",
+             @"powerd": T(@"énergie"), @"syspolicyd": T(@"sécurité"), @"XprotectService": T(@"antivirus de macOS")};
 }
 
 // MARK: - La fenêtre
@@ -1033,18 +1033,18 @@ static NSDictionary<NSString *, NSString *> *descriptionsMacOS(void) {
 }
 
 - (NSArray<NSDictionary *> *)entreesAvecVentilateurs {
-    return @[@{@"section": @"Surveillance"},
-             @{@"id": @"proc", @"nom": @"Processus", @"sym": @"cpu", @"c": NSColor.systemBlueColor},
-             @{@"id": @"perf", @"nom": @"Performances", @"sym": @"chart.xyaxis.line", @"c": NSColor.systemGreenColor},
-             @{@"id": @"disque", @"nom": @"Stockage", @"sym": @"internaldrive.fill", @"c": NSColor.systemGrayColor},
+    return @[@{@"section": T(@"Surveillance")},
+             @{@"id": @"proc", @"nom": T(@"Processus"), @"sym": @"cpu", @"c": NSColor.systemBlueColor},
+             @{@"id": @"perf", @"nom": T(@"Performances"), @"sym": @"chart.xyaxis.line", @"c": NSColor.systemGreenColor},
+             @{@"id": @"disque", @"nom": T(@"Stockage"), @"sym": @"internaldrive.fill", @"c": NSColor.systemGrayColor},
              @{@"id": @"ports", @"nom": @"Ports", @"sym": @"network", @"c": NSColor.systemIndigoColor},
-             @{@"id": @"jour", @"nom": @"Journal", @"sym": @"list.bullet", @"c": NSColor.systemOrangeColor},
-             @{@"section": @"Paramètres"},
-             @{@"id": @"r-cpu", @"nom": @"Processeur", @"sym": @"cpu", @"c": NSColor.systemBlueColor},
-             @{@"id": @"r-ram", @"nom": @"Mémoire", @"sym": @"memorychip", @"c": NSColor.systemPurpleColor},
-             @{@"id": @"r-fan", @"nom": @"Ventilateurs", @"sym": @"fan", @"c": NSColor.systemTealColor},
-             @{@"id": @"r-apps", @"nom": @"Applications", @"sym": @"square.grid.2x2.fill", @"c": NSColor.systemPinkColor},
-             @{@"id": @"r-gen", @"nom": @"Général", @"sym": @"gearshape.fill", @"c": NSColor.systemGrayColor}];
+             @{@"id": @"jour", @"nom": T(@"Journal"), @"sym": @"list.bullet", @"c": NSColor.systemOrangeColor},
+             @{@"section": T(@"Paramètres")},
+             @{@"id": @"r-cpu", @"nom": T(@"Processeur"), @"sym": @"cpu", @"c": NSColor.systemBlueColor},
+             @{@"id": @"r-ram", @"nom": T(@"Mémoire"), @"sym": @"memorychip", @"c": NSColor.systemPurpleColor},
+             @{@"id": @"r-fan", @"nom": T(@"Ventilateurs"), @"sym": @"fan", @"c": NSColor.systemTealColor},
+             @{@"id": @"r-apps", @"nom": T(@"Applications"), @"sym": @"square.grid.2x2.fill", @"c": NSColor.systemPinkColor},
+             @{@"id": @"r-gen", @"nom": T(@"Général"), @"sym": @"gearshape.fill", @"c": NSColor.systemGrayColor}];
 }
 
 // MARK: Fenêtre
@@ -1083,7 +1083,7 @@ static NSDictionary<NSString *, NSString *> *descriptionsMacOS(void) {
     [cote addSubview:fondCote];
 
     self.rechLaterale = [[NSSearchField alloc] initWithFrame:NSMakeRect(12, 0, 226, 30)];
-    self.rechLaterale.placeholderString = @"Rechercher";
+    self.rechLaterale.placeholderString = T(@"Rechercher");
     self.rechLaterale.delegate = self;
     self.rechLaterale.sendsSearchStringImmediately = YES;
     self.rechLaterale.target = self;
@@ -1199,7 +1199,8 @@ static NSDictionary<NSString *, NSString *> *descriptionsMacOS(void) {
     [self.minuteur invalidate];
     self.minuteur = nil;
     Barre *b = self.barre;
-    dispatch_async(dispatch_get_main_queue(), ^{ [b fermerGestionnaire]; });
+    Gestionnaire *moi = self;
+    dispatch_async(dispatch_get_main_queue(), ^{ [b fermerGestionnaire:moi]; });
 }
 
 // MARK: Barre latérale
@@ -1305,7 +1306,7 @@ static NSDictionary<NSString *, NSString *> *descriptionsMacOS(void) {
     a.messageText = message;
     a.informativeText = detail ?: @"";
     [a addButtonWithTitle:bouton];
-    [a addButtonWithTitle:@"Annuler"];
+    [a addButtonWithTitle:T(@"Annuler")];
     if (self.fenetre.isVisible) {
         [a beginSheetModalForWindow:self.fenetre completionHandler:^(NSModalResponse r) {
             if (r == NSAlertFirstButtonReturn) alors();
@@ -1439,11 +1440,11 @@ static NSDictionary<NSString *, NSString *> *descriptionsMacOS(void) {
 - (double)mesureDe:(GroupeProcessus *)g { return self.mesureProc == 0 ? g.cpu : (self.mesureProc == 1 ? g.ramMo : g.disque); }
 
 - (NSString *)texteMesure:(double)v {
-    if (self.mesureProc == 0) return [NSString stringWithFormat:@"%@ %%", fr(v, v < 10 ? 1 : 0)];
+    if (self.mesureProc == 0) return [NSString stringWithFormat:T(@"%@ %%"), decimales(v, v < 10 ? 1 : 0)];
     if (self.mesureProc == 1) return taille(v);
-    if (v < 1024) return v < 1 ? @"0 o/s" : [NSString stringWithFormat:@"%ld o/s", lround(v)];
-    if (v < 1048576) return [NSString stringWithFormat:@"%@ Ko/s", fr(v / 1024, 0)];
-    return [NSString stringWithFormat:@"%@ Mo/s", fr(v / 1048576, 1)];
+    if (v < 1024) return v < 1 ? T(@"0 o/s") : [NSString stringWithFormat:T(@"%ld o/s"), lround(v)];
+    if (v < 1048576) return [NSString stringWithFormat:T(@"%@ Ko/s"), decimales(v / 1024, 0)];
+    return [NSString stringWithFormat:T(@"%@ Mo/s"), decimales(v / 1048576, 1)];
 }
 
 - (double)echelleMesure:(double)v {
@@ -1454,19 +1455,19 @@ static NSDictionary<NSString *, NSString *> *descriptionsMacOS(void) {
 
 - (NSString *)sousTitreGroupe:(GroupeProcessus *)g couleur:(NSColor **)c {
     NSMutableArray *bouts = [NSMutableArray array];
-    if (g.procs.count > 1) [bouts addObject:[NSString stringWithFormat:@"%lu processus", (unsigned long)g.procs.count]];
+    if (g.procs.count > 1) [bouts addObject:[NSString stringWithFormat:T(@"%lu processus"), (unsigned long)g.procs.count]];
     NSString *desc = g.procs.count == 1 ? descriptionsMacOS()[g.procs.firstObject.nom] : nil;
     if (desc && g.systeme) [bouts addObject:desc];
     *c = nil;
-    NSDictionary *etats = @{@"ralenti": @[@"ralenti par Gardien", NSColor.systemOrangeColor],
-                            @"plafonne": @[@"limité par Gardien", NSColor.systemOrangeColor],
-                            @"protege": @[@"protégé", NSColor.systemGreenColor],
-                            @"inutile": @[@"inutile", NSColor.systemRedColor],
-                            @"systeme": @[@"système", C_TEXTE2],
-                            @"limite": @[@"limité par vous", NSColor.systemIndigoColor]};
+    NSDictionary *etats = @{@"ralenti": @[T(@"ralenti par Gardien"), NSColor.systemOrangeColor],
+                            @"plafonne": @[T(@"limité par Gardien"), NSColor.systemOrangeColor],
+                            @"protege": @[T(@"protégé"), NSColor.systemGreenColor],
+                            T(@"inutile"): @[T(@"inutile"), NSColor.systemRedColor],
+                            @"systeme": @[T(@"système"), C_TEXTE2],
+                            @"limite": @[T(@"limité par vous"), NSColor.systemIndigoColor]};
     NSArray *e = [self limitePour:g.nom] && !g.systeme ? etats[@"limite"] : (g.etat ? etats[g.etat] : nil);
     if (e) { [bouts addObject:e[0]]; *c = e[1]; }
-    if (self.mesureProc != 1 && g.ramMo >= 300) [bouts addObject:[taille(g.ramMo) stringByAppendingString:@" de mémoire"]];
+    if (self.mesureProc != 1 && g.ramMo >= 300) [bouts addObject:[NSString stringWithFormat:T(@"%@ de mémoire"), taille(g.ramMo)]];
     return [bouts componentsJoinedByString:@" · "];
 }
 
@@ -1494,21 +1495,21 @@ static NSDictionary<NSString *, NSString *> *descriptionsMacOS(void) {
         NSNumber *gp = g.guiPid;
         NSArray *pids = [g.procs valueForKey:@"pid"];
         NSString *cheminApp = g.cheminApp;
-        NSString *usage = [NSString stringWithFormat:@"%@ processus · %@ de processeur · %@ de mémoire en ce moment",
+        NSString *usage = [NSString stringWithFormat:TN((long)g.procs.count, @"%@ processus · %@ de processeur · %@ de mémoire en ce moment", nil),
                            milliers(g.procs.count), pourcent(g.cpu), taille(g.ramMo)];
         e.actions = ^NSArray *{
-            return @[actionGlisse(@"Limiter", NSColor.systemIndigoColor, NO, ^{ [f ouvrirLimite:nom icone:[f iconeApp:cheminApp] usage:usage]; }),
-                     actionGlisse(@"Protéger", NSColor.systemOrangeColor, NO, ^{ [f.barre lancerGardien:@[@"proteger", nom] ensuite:nil]; }),
-                     actionGlisse(@"Fermer", NSColor.systemRedColor, YES, ^{ fermerProcessus(gp, pids); })];
+            return @[actionGlisse(T(@"Limiter"), NSColor.systemIndigoColor, NO, ^{ [f ouvrirLimite:nom icone:[f iconeApp:cheminApp] usage:usage]; }),
+                     actionGlisse(T(@"Protéger"), NSColor.systemOrangeColor, NO, ^{ [f.barre lancerGardien:@[@"proteger", nom] ensuite:nil]; }),
+                     actionGlisse(T(@"Fermer"), NSColor.systemRedColor, YES, ^{ fermerProcessus(gp, pids); })];
         };
         e.menu = ^(NSMenu *m) {
-            [m addItem:itemMenu(@"Limiter…", @"gauge.with.dots.needle.33percent", ^{ [f ouvrirLimite:nom icone:[f iconeApp:cheminApp] usage:usage]; })];
-            [m addItem:itemMenu([@"Fermer " stringByAppendingString:joliNom(nom)], @"xmark.circle", ^{ fermerProcessus(gp, pids); })];
-            [m addItem:itemMenu(@"Protéger", @"checkmark.shield", ^{ [f.barre lancerGardien:@[@"proteger", nom] ensuite:nil]; })];
-            [m addItem:itemMenu(@"Marquer inutile", @"trash", ^{ [f.barre lancerGardien:@[@"inutile", nom] ensuite:nil]; })];
+            [m addItem:itemMenu(T(@"Limiter…"), @"gauge.with.dots.needle.33percent", ^{ [f ouvrirLimite:nom icone:[f iconeApp:cheminApp] usage:usage]; })];
+            [m addItem:itemMenu([NSString stringWithFormat:T(@"Fermer %@"), joliNom(nom)], @"xmark.circle", ^{ fermerProcessus(gp, pids); })];
+            [m addItem:itemMenu(T(@"Protéger"), @"checkmark.shield", ^{ [f.barre lancerGardien:@[@"proteger", nom] ensuite:nil]; })];
+            [m addItem:itemMenu(T(@"Marquer inutile"), @"trash", ^{ [f.barre lancerGardien:@[@"inutile", nom] ensuite:nil]; })];
             if (cheminApp) {
                 [m addItem:NSMenuItem.separatorItem];
-                [m addItem:itemMenu(@"Afficher dans le Finder", @"folder", ^{
+                [m addItem:itemMenu(T(@"Afficher dans le Finder"), @"folder", ^{
                     [NSWorkspace.sharedWorkspace activateFileViewerSelectingURLs:@[[NSURL fileURLWithPath:cheminApp]]];
                 })];
             }
@@ -1522,7 +1523,7 @@ static NSDictionary<NSString *, NSString *> *descriptionsMacOS(void) {
     NSArray *hist = self.barre.historique ?: @[];
     double maintenant = NSDate.date.timeIntervalSince1970;
     NSMutableArray<NSNumber *> *barres = [NSMutableArray array];
-    NSString *titre = @"Processeur, dernière heure";
+    NSString *titre = T(@"Processeur, dernière heure");
     NSArray *etiquettes;
     NSMutableArray *recents = [NSMutableArray array];
     for (NSDictionary *h in hist) if (maintenant - N(h[@"t"], 0) <= 3600 && NumOuNil(h[@"cpu"])) [recents addObject:h];
@@ -1538,11 +1539,11 @@ static NSDictionary<NSString *, NSString *> *descriptionsMacOS(void) {
         }
         etiquettes = @[heure(maintenant - 3600), heure(maintenant - 1800), heure(maintenant)];
     } else {
-        titre = @"Processeur, dernières minutes";
+        titre = T(@"Processeur, dernières minutes");
         NSArray *h5 = A(D(self.barre.statut[@"cpu"])[@"hist"]);
         NSUInteger debut = h5.count > 20 ? h5.count - 20 : 0;
         for (NSUInteger i = debut; i < h5.count; i++) [barres addObject:@(N(h5[i], 0))];
-        etiquettes = @[[NSString stringWithFormat:@"il y a %lu s", (unsigned long)(h5.count - debut) * 5], @"", @"maintenant"];
+        etiquettes = @[[NSString stringWithFormat:T(@"il y a %lu s"), (unsigned long)(h5.count - debut) * 5], @"", T(@"maintenant")];
     }
     double somme = 0;
     int n = 0;
@@ -1559,7 +1560,7 @@ static NSDictionary<NSString *, NSString *> *descriptionsMacOS(void) {
         NSFont *fg = arrondie(28, NSFontWeightBold);
         ecrire(gros, NSMakePoint(16, 32), fg, nil);
         CGFloat wg = [gros sizeWithAttributes:@{NSFontAttributeName: fg}].width;
-        ecrire(@"maintenant", NSMakePoint(16 + wg + 6, 44), [NSFont systemFontOfSize:13 weight:NSFontWeightMedium], C_TEXTE2);
+        ecrire(T(@"maintenant"), NSMakePoint(16 + wg + 6, 44), [NSFont systemFontOfSize:13 weight:NSFontWeightMedium], C_TEXTE2);
         NSRect zone = NSMakeRect(16, 78, b.size.width - 32, 92);
         CGFloat pas = zone.size.width / MAX(1, barres.count), larg = pas * 0.72;
         for (NSUInteger i = 0; i < barres.count; i++) {
@@ -1582,7 +1583,7 @@ static NSDictionary<NSString *, NSString *> *descriptionsMacOS(void) {
             [m setLineDash:tirets count:2 phase:0];
             [[NSColor.labelColor colorWithAlphaComponent:0.4] setStroke];
             [m stroke];
-            NSString *t = [NSString stringWithFormat:@"moyenne %@", pourcent(moyenne)];
+            NSString *t = [NSString stringWithFormat:T(@"moyenne %@"), pourcent(moyenne)];
             NSDictionary *a = @{NSFontAttributeName: [NSFont systemFontOfSize:10.5], NSForegroundColorAttributeName: C_TEXTE2};
             NSSize ts = [t sizeWithAttributes:a];
             NSRect fondT = NSMakeRect(NSMaxX(zone) - ts.width - 8, y - ts.height - 4, ts.width + 8, ts.height + 2);
@@ -1605,13 +1606,13 @@ static NSDictionary<NSString *, NSString *> *descriptionsMacOS(void) {
     for (GroupeProcessus *g in self.groupes) {
         if ([g.etat isEqualToString:@"ralenti"] || [g.etat isEqualToString:@"plafonne"]) freines++;
     }
-    NSString *sous = self.nbProcessus ? [NSString stringWithFormat:@"%@ processus%@", milliers(self.nbProcessus),
-                                         freines ? [NSString stringWithFormat:@" · Gardien en ralentit %ld", (long)freines] : @""]
-                                      : @"Lecture des processus…";
-    [els addObject:elTitre(@"Processus", sous)];
+    NSString *sous = self.nbProcessus ? [NSString stringWithFormat:TN(self.nbProcessus, @"%@ processus%@", nil), milliers(self.nbProcessus),
+                                         freines ? [NSString stringWithFormat:T(@" · Gardien en ralentit %ld"), (long)freines] : @""]
+                                      : T(@"Lecture des processus…");
+    [els addObject:elTitre(T(@"Processus"), sous)];
     if (!self.segProc) {
-        self.segProc = [self segments:@[@"Processeur", @"Mémoire", @"Disque"] choisi:0 action:@selector(changerMesure:)];
-        self.rechProc = [self champRecherche:@"Rechercher une app"];
+        self.segProc = [self segments:@[T(@"Processeur"), T(@"Mémoire"), T(@"Disque")] choisi:0 action:@selector(changerMesure:)];
+        self.rechProc = [self champRecherche:T(@"Rechercher une app")];
     }
     [els addObject:elVue(barreOutils(@[self.segProc, self.rechProc]), 44)];
     [els addObject:elVue([self graphiqueHeure], 196)];
@@ -1623,7 +1624,7 @@ static NSDictionary<NSString *, NSString *> *descriptionsMacOS(void) {
         if (isnan(vb)) vb = -1;
         return va > vb ? NSOrderedAscending : (va < vb ? NSOrderedDescending : [a.nom compare:b.nom]);
     }];
-    NSArray *sections = @[@[@"Applications", @"app"], @[@"En arrière-plan", @"fond"], @[@"macOS", @"sys"]];
+    NSArray *sections = @[@[T(@"Applications"), @"app"], @[T(@"En arrière-plan"), @"fond"], @[@"macOS", @"sys"]];
     for (NSArray *sec in sections) {
         NSMutableArray *rangs = [NSMutableArray array];
         NSUInteger compte = 0;
@@ -1647,10 +1648,10 @@ static NSDictionary<NSString *, NSString *> *descriptionsMacOS(void) {
                     double v = self.mesureProc == 0 ? p.cpu : (self.mesureProc == 1 ? p.ramMo : p.disque);
                     s.valeur = isnan(v) ? @"–" : [self texteMesure:v];
                     pid_t pid = p.pid;
-                    s.actions = ^NSArray *{ return @[actionGlisse(@"Fermer", NSColor.systemRedColor, YES, ^{ kill(pid, SIGTERM); })]; };
+                    s.actions = ^NSArray *{ return @[actionGlisse(T(@"Fermer"), NSColor.systemRedColor, YES, ^{ kill(pid, SIGTERM); })]; };
                     s.menu = ^(NSMenu *m) {
-                        [m addItem:itemMenu(@"Fermer ce processus", @"xmark.circle", ^{ kill(pid, SIGTERM); })];
-                        [m addItem:itemMenu(@"Copier le PID", @"doc.on.doc", ^{
+                        [m addItem:itemMenu(T(@"Fermer ce processus"), @"xmark.circle", ^{ kill(pid, SIGTERM); })];
+                        [m addItem:itemMenu(T(@"Copier le PID"), @"doc.on.doc", ^{
                             [NSPasteboard.generalPasteboard clearContents];
                             [NSPasteboard.generalPasteboard setString:[NSString stringWithFormat:@"%d", pid] forType:NSPasteboardTypeString];
                         })];
@@ -1661,14 +1662,14 @@ static NSDictionary<NSString *, NSString *> *descriptionsMacOS(void) {
         }
         if (!rangs.count) continue;
         NSString *titre = [sec[1] isEqualToString:@"sys"] && compte > 12 && !q.length
-            ? [NSString stringWithFormat:@"macOS : les 12 plus actifs sur %lu", (unsigned long)compte]
+            ? [NSString stringWithFormat:T(@"macOS : les 12 plus actifs sur %lu"), (unsigned long)compte]
             : [NSString stringWithFormat:@"%@ (%lu)", sec[0], (unsigned long)compte];
         [els addObject:elEntete(titre)];
         [els addObjectsFromArray:rangs];
     }
     if (self.groupes.count) {
-        [els addObject:elPied(@"Glissez une ligne vers la gauche avec deux doigts pour fermer ou protéger l'app, ou faites un "
-                              @"clic droit. Gardien ne touche jamais aux processus de macOS.")];
+        [els addObject:elPied(T(@"Glissez une ligne vers la gauche avec deux doigts pour fermer ou protéger l'app, ou faites un "
+                                @"clic droit. Gardien ne touche jamais aux processus de macOS."))];
     }
     return els;
 }
@@ -1784,18 +1785,18 @@ static void poserEnBas(Dessin *d, NSView *v) {
 
     // processeur : anneau + courbe + « le plus actif » -> Limiter…
     Niveau nc = isnan(total) ? NiveauInconnu : niveauCPU(total, cpu);
-    NSString *etat = nc == NiveauOk ? @"normal" : nc == NiveauHaut ? @"chargé" : nc == NiveauSature ? @"saturé" : @"";
+    NSString *etat = nc == NiveauOk ? @"normal" : nc == NiveauHaut ? T(@"chargé") : nc == NiveauSature ? T(@"saturé") : @"";
     Capsule *limiter = nil;
     if (actif) {
         NSString *nom = actif.nom, *chemin = actif.cheminApp;
-        NSString *usage = [NSString stringWithFormat:@"%@ de processeur · %@ de mémoire en ce moment", pourcent(actif.cpu), taille(actif.ramMo)];
-        limiter = [Capsule avec:@"Limiter…" teinte:NSColor.systemBlueColor clic:^{
+        NSString *usage = [NSString stringWithFormat:T(@"%@ de processeur · %@ de mémoire en ce moment"), pourcent(actif.cpu), taille(actif.ramMo)];
+        limiter = [Capsule avec:T(@"Limiter…") teinte:NSColor.systemBlueColor clic:^{
             [f ouvrirLimite:nom icone:[f iconeApp:chemin] usage:usage];
         }];
     }
     CGFloat lLim = limiter.frame.size.width;
     Dessin *cCpu = carte(^(NSRect b) {
-        NSRect z = dessinerWidget(b, @"Processeur", @"cpu", NSColor.systemBlueColor, etat, couleur(nc));
+        NSRect z = dessinerWidget(b, T(@"Processeur"), @"cpu", NSColor.systemBlueColor, etat, couleur(nc));
         NSPoint c = NSMakePoint(z.origin.x + 50, z.origin.y + 48);
         NSColor *piste = [NSColor.systemBlueColor colorWithAlphaComponent:0.22];
         arcDegrade(c, 40, 12, 0, 360, @[piste, piste]);
@@ -1803,10 +1804,10 @@ static void poserEnBas(Dessin *d, NSView *v) {
             arcDegrade(c, 40, 12, -90, -90 + 360 * MIN(100, total) / 100, @[NSColor.systemTealColor, NSColor.systemBlueColor]);
         ecrireCentre(isnan(total) ? @"–" : pourcent(total), c.x, c.y - 14, arrondie(22, NSFontWeightBold), nil);
         dessinerCourbe(sCpu, NSMakeRect(z.origin.x + 112, z.origin.y + 2, z.size.width - 112, 92), NSColor.systemBlueColor);
-        ecrire([NSString stringWithFormat:@"%@ processus · charge moyenne %@", nbProc ? milliers(nbProc) : @"–", fr(charge, 2)],
+        ecrire([NSString stringWithFormat:TN(nbProc, @"%@ processus · charge moyenne %@", nil), nbProc ? milliers(nbProc) : @"–", decimales(charge, 2)],
                NSMakePoint(z.origin.x, z.origin.y + 104), phrase, C_TEXTE2);
-        dessinerAction(b, actif ? phraseAction(@"Le plus actif : ", joliNom(actif.nom), [@" " stringByAppendingString:pourcent(actif.cpu)])
-                                : phraseAction(@"Lecture des processus…", nil, nil), lLim);
+        dessinerAction(b, actif ? phraseAction(T(@"Le plus actif : "), joliNom(actif.nom), [@" " stringByAppendingString:pourcent(actif.cpu)])
+                                : phraseAction(T(@"Lecture des processus…"), nil, nil), lLim);
     });
     if (limiter) poserEnBas(cCpu, limiter);
 
@@ -1816,37 +1817,37 @@ static void poserEnBas(Dessin *d, NSView *v) {
         NSString *nom = lourd.nom;
         NSNumber *gp = lourd.guiPid;
         NSArray *pids = [lourd.procs valueForKey:@"pid"];
-        fermer = [Capsule avec:@"Fermer" teinte:NSColor.systemRedColor clic:^{
-            [f confirmer:[NSString stringWithFormat:@"Fermer %@ ?", joliNom(nom)]
-                  detail:@"L'app peut vous proposer d'enregistrer avant de quitter." bouton:@"Fermer"
+        fermer = [Capsule avec:T(@"Fermer") teinte:NSColor.systemRedColor clic:^{
+            [f confirmer:[NSString stringWithFormat:T(@"Fermer %@ ?"), joliNom(nom)]
+                  detail:T(@"L'app peut vous proposer d'enregistrer avant de quitter.") bouton:T(@"Fermer")
                    alors:^{ fermerProcessus(gp, pids); }];
         }];
     }
     Dessin *cRam = carte(^(NSRect b) {
-        NSRect z = dessinerWidget(b, @"Mémoire", @"memorychip", NSColor.systemPurpleColor, nil, nil);
-        NSString *occ = ram ? fr(N(ram[@"utilise_go"], 0), 1) : @"–";
+        NSRect z = dessinerWidget(b, T(@"Mémoire"), @"memorychip", NSColor.systemPurpleColor, nil, nil);
+        NSString *occ = ram ? decimales(N(ram[@"utilise_go"], 0), 1) : @"–";
         ecrire(occ, NSMakePoint(z.origin.x, z.origin.y - 6), gros, nil);
-        ecrire([NSString stringWithFormat:@"sur %@ Go", fr(N(ram[@"total_go"], 0), 0)],
+        ecrire([NSString stringWithFormat:T(@"sur %@ Go"), decimales(N(ram[@"total_go"], 0), 0)],
                NSMakePoint(z.origin.x + [occ sizeWithAttributes:@{NSFontAttributeName: gros}].width + 6, z.origin.y + 8), unite, C_TEXTE2);
         dessinerCourbe(sRam, NSMakeRect(z.origin.x, z.origin.y + 36, z.size.width, 32), NSColor.systemPurpleColor);
         Niveau nr = niveauDe(S(ram[@"etat"]));
-        NSString *pression = nr == NiveauSature ? @"élevée" : nr == NiveauHaut ? @"moyenne" : @"faible";
-        NSMutableAttributedString *ph = [[NSMutableAttributedString alloc] initWithString:@"Pression "
+        NSString *pression = nr == NiveauSature ? T(@"élevée") : nr == NiveauHaut ? T(@"moyenne") : T(@"faible");
+        NSMutableAttributedString *ph = [[NSMutableAttributedString alloc] initWithString:T(@"Pression ")
             attributes:@{NSFontAttributeName: phrase, NSForegroundColorAttributeName: C_TEXTE2}];
         [ph appendAttributedString:[[NSAttributedString alloc] initWithString:pression
             attributes:@{NSFontAttributeName: [NSFont systemFontOfSize:12 weight:NSFontWeightSemibold], NSForegroundColorAttributeName: couleur(nr)}]];
         [ph drawAtPoint:NSMakePoint(z.origin.x, z.origin.y + 74)];
-        dessinerActionLarge(b, lourd ? phraseAction(@"La plus grosse : ", joliNom(lourd.nom), [@" · " stringByAppendingString:taille(lourd.ramMo)])
-                                     : phraseAction(@"Lecture des processus…", nil, nil));
+        dessinerActionLarge(b, lourd ? phraseAction(T(@"La plus grosse : "), joliNom(lourd.nom), [@" · " stringByAppendingString:taille(lourd.ramMo)])
+                                     : phraseAction(T(@"Lecture des processus…"), nil, nil));
     });
     if (fermer) {
-        fermer.titre = [@"Fermer " stringByAppendingString:joliNom(lourd.nom)];
+        fermer.titre = [NSString stringWithFormat:T(@"Fermer %@"), joliNom(lourd.nom)];
         poserEnBasLarge(cRam, fermer);
     }
 
     // température : cadran avec piste
     Dessin *cTemp = carte(^(NSRect b) {
-        NSRect z = dessinerWidget(b, @"Température", @"thermometer.medium", NSColor.systemOrangeColor, nil, nil);
+        NSRect z = dessinerWidget(b, T(@"Température"), @"thermometer.medium", NSColor.systemOrangeColor, nil, nil);
         NSPoint ct = NSMakePoint(NSMidX(b), z.origin.y + 66);
         NSColor *piste = [NSColor.systemGrayColor colorWithAlphaComponent:0.25];
         arcDegrade(ct, 56, 11, 150, 390, @[piste, piste]);
@@ -1862,8 +1863,8 @@ static void poserEnBas(Dessin *d, NSView *v) {
             [mp stroke];
         }
         ecrireCentre(isnan(temp) ? @"–" : [NSString stringWithFormat:@"%ld°", lround(temp)], ct.x, ct.y - 16, arrondie(28, NSFontWeightBold), nil);
-        NSString *t = isnan(temp) ? @"Indisponible sur ce Mac." : temp < 50 ? @"Frais." : temp < 75 ? @"Tiède." : temp < 90 ? @"Chaud." : @"Très chaud.";
-        ecrireCentre([t stringByAppendingString:isnan(temp) ? @"" : @" Le Mac se bride vers 100 °C."], ct.x, b.size.height - 30, phrase, C_TEXTE2);
+        NSString *t = isnan(temp) ? T(@"Indisponible sur ce Mac.") : temp < 50 ? T(@"Frais.") : temp < 75 ? T(@"Tiède.") : temp < 90 ? T(@"Chaud.") : T(@"Très chaud.");
+        ecrireCentre([t stringByAppendingString:isnan(temp) ? @"" : T(@" Le Mac se bride vers 100 °C.")], ct.x, b.size.height - 30, phrase, C_TEXTE2);
     });
 
     // ventilateurs : vitesse + Auto / Modéré / Fort / Max directement
@@ -1883,27 +1884,27 @@ static void poserEnBas(Dessin *d, NSView *v) {
         Pastilles *p = [Pastilles new];
         p.egales = YES;
         p.teinte = NSColor.systemTealColor;
-        p.titres = @[@"Auto", @"Modéré", @"Fort", @"Max"];
+        p.titres = @[@"Auto", T(@"Modéré"), T(@"Fort"), @"Max"];
         p.choisie = !manuel ? 0 : fabs(trMin - modere) < 1 ? 1 : fabs(trMin - fort) < 1 ? 2 : trMin >= vmax - 60 ? 3 : -1;
         NSArray *valeurs = @[@"auto", [NSString stringWithFormat:@"%ld", lround(modere)], [NSString stringWithFormat:@"%ld", lround(fort)],
                              [NSString stringWithFormat:@"%ld", lround(vmax)]];
         p.change = ^(NSInteger i) { [f.barre lancerGardien:@[@"ventilateurs", valeurs[i]] ensuite:nil]; };
         commande = p;
     } else if (nbVentilos) {
-        commande = [Capsule avec:@"Installer le réglage…" teinte:NSColor.systemTealColor clic:^{ [f allerA:@"r-fan"]; }];
+        commande = [Capsule avec:T(@"Installer le réglage…") teinte:NSColor.systemTealColor clic:^{ [f allerA:@"r-fan"]; }];
     }
     Dessin *cVent = carte(^(NSRect b) {
-        NSRect z = dessinerWidget(b, @"Ventilateurs", @"fan", NSColor.systemTealColor,
-                                  nbVentilos ? (manuel ? @"manuel" : @"auto") : nil, NSColor.systemTealColor);
+        NSRect z = dessinerWidget(b, T(@"Ventilateurs"), @"fan", NSColor.systemTealColor,
+                                  nbVentilos ? (manuel ? T(@"manuel") : @"auto") : nil, NSColor.systemTealColor);
         if (!nbVentilos) {
-            ecrireBloc(@"Ce Mac n'a pas de ventilateur.", NSMakeRect(z.origin.x, z.origin.y, z.size.width, 40), phrase, C_TEXTE2);
+            ecrireBloc(T(@"Ce Mac n'a pas de ventilateur."), NSMakeRect(z.origin.x, z.origin.y, z.size.width, 40), phrase, C_TEXTE2);
             return;
         }
         double maxi = 0;
         for (NSNumber *v in vitesses) maxi = MAX(maxi, v.doubleValue);
         NSString *nv = milliers(maxi);
         ecrire(nv, NSMakePoint(z.origin.x, z.origin.y - 6), gros, nil);
-        ecrire(@"tr/min", NSMakePoint(z.origin.x + [nv sizeWithAttributes:@{NSFontAttributeName: gros}].width + 6, z.origin.y + 8), unite, C_TEXTE2);
+        ecrire(T(@"tr/min"), NSMakePoint(z.origin.x + [nv sizeWithAttributes:@{NSFontAttributeName: gros}].width + 6, z.origin.y + 8), unite, C_TEXTE2);
         for (int i = 0; i < nbVentilos; i++) {
             NSRect pr = NSMakeRect(z.origin.x, z.origin.y + 40 + i * 13, z.size.width, 6);
             [C_PISTE setFill];
@@ -1912,7 +1913,7 @@ static void poserEnBas(Dessin *d, NSView *v) {
             [NSColor.systemTealColor setFill];
             [[NSBezierPath bezierPathWithRoundedRect:NSMakeRect(pr.origin.x, pr.origin.y, pr.size.width * fr_, 6) xRadius:3 yRadius:3] fill];
         }
-        NSString *expl = manuel ? [NSString stringWithFormat:@"Au moins %@ tr/min.", milliers(trMin)] : @"Gérés par macOS.";
+        NSString *expl = manuel ? [NSString stringWithFormat:T(@"Au moins %@ tr/min."), milliers(trMin)] : T(@"Gérés par macOS.");
         ecrire(expl, NSMakePoint(z.origin.x, z.origin.y + 46 + nbVentilos * 13), phrase, C_TEXTE2);
     });
     if (commande) {
@@ -1928,14 +1929,14 @@ static void poserEnBas(Dessin *d, NSView *v) {
     NSNumber *libre = NumOuNil(disque[@"libre_go"]), *tot = NumOuNil(disque[@"total_go"]);
     Niveau nd = niveauDe(S(disque[@"etat"]));
     double liberable = N(self.analyse[@"liberable"], -1);
-    Capsule *liberer = [Capsule avec:@"Libérer de l'espace" teinte:NSColor.systemBlueColor clic:^{ [f allerA:@"disque"]; }];
+    Capsule *liberer = [Capsule avec:T(@"Libérer de l'espace") teinte:NSColor.systemBlueColor clic:^{ [f allerA:@"disque"]; }];
     BOOL analyseEnCours = self.analyseEnCours;
     Dessin *cDisque = carte(^(NSRect b) {
-        NSRect z = dessinerWidget(b, @"Stockage", @"internaldrive", NSColor.systemGrayColor,
-                                  nd == NiveauSature ? @"presque plein" : nd == NiveauHaut ? @"bientôt plein" : nil, couleur(nd));
-        NSString *nl = libre ? fr(libre.doubleValue, 0) : @"–";
+        NSRect z = dessinerWidget(b, T(@"Stockage"), @"internaldrive", NSColor.systemGrayColor,
+                                  nd == NiveauSature ? T(@"presque plein") : nd == NiveauHaut ? T(@"bientôt plein") : nil, couleur(nd));
+        NSString *nl = libre ? decimales(libre.doubleValue, 0) : @"–";
         ecrire(nl, NSMakePoint(z.origin.x, z.origin.y - 6), gros, nil);
-        ecrire(@"Go disponibles", NSMakePoint(z.origin.x + [nl sizeWithAttributes:@{NSFontAttributeName: gros}].width + 6, z.origin.y + 8), unite, C_TEXTE2);
+        ecrire(T(@"Go disponibles"), NSMakePoint(z.origin.x + [nl sizeWithAttributes:@{NSFontAttributeName: gros}].width + 6, z.origin.y + 8), unite, C_TEXTE2);
         NSRect pr = NSMakeRect(z.origin.x, z.origin.y + 42, z.size.width, 10);
         [C_PISTE setFill];
         [[NSBezierPath bezierPathWithRoundedRect:pr xRadius:5 yRadius:5] fill];
@@ -1944,12 +1945,12 @@ static void poserEnBas(Dessin *d, NSView *v) {
             NSGradient *gr = nd == NiveauOk ? [[NSGradient alloc] initWithStartingColor:NSColor.systemBlueColor endingColor:NSColor.systemTealColor]
                                             : [[NSGradient alloc] initWithStartingColor:NSColor.systemOrangeColor endingColor:NSColor.systemRedColor];
             [gr drawInBezierPath:[NSBezierPath bezierPathWithRoundedRect:NSMakeRect(pr.origin.x, pr.origin.y, pr.size.width * fr_, 10) xRadius:5 yRadius:5] angle:0];
-            ecrire([NSString stringWithFormat:@"%ld Go utilisés sur %ld", lround(tot.doubleValue - libre.doubleValue), lround(tot.doubleValue)],
+            ecrire([NSString stringWithFormat:T(@"%ld Go utilisés sur %ld"), lround(tot.doubleValue - libre.doubleValue), lround(tot.doubleValue)],
                    NSMakePoint(z.origin.x, z.origin.y + 60), phrase, C_TEXTE2);
         }
-        NSAttributedString *t = liberable > 0.05 ? phraseAction(@"", [NSString stringWithFormat:@"%@ Go", fr(liberable, liberable < 10 ? 1 : 0)],
-                                                                @" peuvent être libérés")
-                                                 : phraseAction(analyseEnCours ? @"Analyse du disque…" : @"Voir ce qui prend de la place", nil, nil);
+        NSAttributedString *t = liberable > 0.05 ? phraseAction(@"", [NSString stringWithFormat:T(@"%@ Go"), decimales(liberable, liberable < 10 ? 1 : 0)],
+                                                                T(@" peuvent être libérés"))
+                                                 : phraseAction(analyseEnCours ? T(@"Analyse du disque…") : T(@"Voir ce qui prend de la place"), nil, nil);
         dessinerActionLarge(b, t);
     });
     poserEnBasLarge(cDisque, liberer);
@@ -1970,8 +1971,7 @@ static void poserEnBas(Dessin *d, NSView *v) {
         if (![e[@"date"] isEqualToString:aujourdhui]) continue;
         if ([e[@"type"] isEqualToString:@"ralenti"] || [e[@"type"] isEqualToString:@"plafonne"]) {
             ralentis++;
-            NSString *n = [[e[@"titre"] stringByReplacingOccurrencesOfString:@" ralenti" withString:@""]
-                           stringByReplacingOccurrencesOfString:@" limité" withString:@""];
+            NSString *n = [e[@"nom"] length] ? e[@"nom"] : e[@"titre"];
             parNom[n] = @(parNom[n].integerValue + 1);
         }
         if ([e[@"type"] isEqualToString:@"ferme"]) fermes++;
@@ -1979,14 +1979,15 @@ static void poserEnBas(Dessin *d, NSView *v) {
     NSMutableArray *els = [NSMutableArray array];
     if (ralentis) {
         NSString *top = [parNom keysSortedByValueUsingSelector:@selector(compare:)].lastObject;
-        Element *e = elRang([NSString stringWithFormat:@"Gardien a ralenti %ld fois un programme", (long)ralentis],
-                            [NSString stringWithFormat:@"Le plus souvent : %@ (%@ fois)", joliNom(top), parNom[top]]);
+        Element *e = elRang([NSString stringWithFormat:TN(ralentis, @"Gardien a ralenti %ld fois un programme", nil), (long)ralentis],
+                            [NSString stringWithFormat:TN(parNom[top].integerValue, @"Le plus souvent : %@ (%@ fois)", nil),
+                             joliNom(top), parNom[top]]);
         e.symbole = @"tortoise.fill"; e.couleurSymbole = NSColor.systemOrangeColor; e.rond = YES;
         [els addObject:e];
     }
     if (fermes) {
-        Element *e = elRang([NSString stringWithFormat:@"%ld programme%@ fermé%@", (long)fermes, fermes > 1 ? @"s" : @"", fermes > 1 ? @"s" : @""],
-                            @"Inutiles ou à votre demande");
+        Element *e = elRang([NSString stringWithFormat:TN(fermes, @"%ld programme fermé", @"%ld programmes fermés"), (long)fermes],
+                            T(@"Inutiles ou à votre demande"));
         e.symbole = @"xmark"; e.couleurSymbole = NSColor.systemRedColor; e.rond = YES;
         [els addObject:e];
     }
@@ -2004,24 +2005,24 @@ static void poserEnBas(Dessin *d, NSView *v) {
             NSArray *hm = [e[@"heure"] componentsSeparatedByString:@":"];
             if (hm.count < 2) continue;
             double t = minuit + [hm[0] intValue] * 3600 + [hm[1] intValue] * 60;
-            if (fabs(t - quand) <= 180) { cause = [e[@"titre"] stringByReplacingOccurrencesOfString:@" ralenti" withString:@""]; break; }
+            if (fabs(t - quand) <= 180) { cause = [e[@"nom"] length] ? e[@"nom"] : e[@"titre"]; break; }
         }
-        Element *e = elRang([NSString stringWithFormat:@"Pic de processeur à %@ (%@)", heure(quand), pourcent(pic)],
-                            cause ? [NSString stringWithFormat:@"Gardien a ralenti %@ à ce moment-là", cause] : @"Moyenne sur une minute");
+        Element *e = elRang([NSString stringWithFormat:T(@"Pic de processeur à %@ (%@)"), heure(quand), pourcent(pic)],
+                            cause ? [NSString stringWithFormat:T(@"Gardien a ralenti %@ à ce moment-là"), cause] : T(@"Moyenne sur une minute"));
         e.symbole = @"chart.xyaxis.line"; e.couleurSymbole = NSColor.systemBlueColor; e.rond = YES;
         [els addObject:e];
     }
     Niveau nd = niveauDe(S(D(self.barre.statut[@"disque"])[@"etat"]));
     if (nd == NiveauSature || nd == NiveauHaut) {
-        Element *e = elRang(nd == NiveauSature ? @"Votre disque est presque plein" : @"Votre disque se remplit",
-                            @"Libérer de la place rendrait le Mac plus réactif");
+        Element *e = elRang(nd == NiveauSature ? T(@"Votre disque est presque plein") : T(@"Votre disque se remplit"),
+                            T(@"Libérer de la place rendrait le Mac plus réactif"));
         e.symbole = @"internaldrive"; e.couleurSymbole = NSColor.systemRedColor; e.rond = YES; e.chevron = YES;
         __weak Gestionnaire *fd = self;
         e.clic = ^{ [fd allerA:@"disque"]; };
         [els addObject:e];
     }
     if (!els.count) {
-        Element *e = elRang(@"Rien à signaler aujourd'hui", @"Gardien n'a eu à intervenir sur aucun programme");
+        Element *e = elRang(T(@"Rien à signaler aujourd'hui"), T(@"Gardien n'a eu à intervenir sur aucun programme"));
         e.symbole = @"checkmark"; e.couleurSymbole = NSColor.systemGreenColor; e.rond = YES;
         [els addObject:e];
     }
@@ -2029,12 +2030,12 @@ static void poserEnBas(Dessin *d, NSView *v) {
 }
 
 - (NSArray<Element *> *)pagePerformances {
-    if (!self.segPerf) self.segPerf = [self segments:@[@"Maintenant", @"1 heure", @"24 heures"] choisi:0 action:@selector(changerPeriode:)];
-    NSMutableArray *els = [NSMutableArray arrayWithObject:elTitre(@"Performances", self.barre.perime ? @"Gardien ne répond pas : mesures arrêtées"
-                                                                                                    : @"Votre Mac en ce moment")];
+    if (!self.segPerf) self.segPerf = [self segments:@[T(@"Maintenant"), T(@"1 heure"), T(@"24 heures")] choisi:0 action:@selector(changerPeriode:)];
+    NSMutableArray *els = [NSMutableArray arrayWithObject:elTitre(T(@"Performances"), self.barre.perime ? T(@"Gardien ne répond pas : mesures arrêtées")
+                                                                                                    : T(@"Votre Mac en ce moment"))];
     [els addObject:elVue(barreOutils(@[self.segPerf]), 44)];
     [els addObject:elVue([self grilleWidgets], 430)];
-    [els addObject:elEntete(@"Aujourd'hui")];
+    [els addObject:elEntete(T(@"Aujourd'hui"))];
     [els addObjectsFromArray:[self apercuDuJour]];
     return els;
 }
@@ -2109,21 +2110,21 @@ static void poserEnBas(Dessin *d, NSView *v) {
 }
 
 - (NSString *)descriptionPort:(NSDictionary *)p {
-    NSDictionary *connus = @{@"mediasharingd": @"Partage multimédia", @"rapportd": @"Continuité, AirDrop",
-                             @"redis-server": @"base de données Redis", @"postgres": @"base de données PostgreSQL",
-                             @"mysqld": @"base de données MySQL", @"mongod": @"base de données MongoDB",
-                             @"node": @"serveur Node.js", @"php": @"serveur PHP", @"httpd": @"serveur web Apache",
-                             @"nginx": @"serveur web nginx", @"ControlCenter": @"AirPlay", @"sharingd": @"partage",
-                             @"figma_agent": @"Figma", @"Spotify": @"Spotify", @"python3": @"programme Python",
-                             @"Python": @"programme Python", @"mDNSResponder": @"Bonjour", @"com.docker.backend": @"Docker"};
+    NSDictionary *connus = @{@"mediasharingd": T(@"Partage multimédia"), @"rapportd": T(@"Continuité, AirDrop"),
+                             @"redis-server": T(@"base de données Redis"), @"postgres": T(@"base de données PostgreSQL"),
+                             @"mysqld": T(@"base de données MySQL"), @"mongod": T(@"base de données MongoDB"),
+                             @"node": T(@"serveur Node.js"), @"php": T(@"serveur PHP"), @"httpd": T(@"serveur web Apache"),
+                             @"nginx": T(@"serveur web nginx"), @"ControlCenter": @"AirPlay", @"sharingd": T(@"partage"),
+                             @"figma_agent": @"Figma", @"Spotify": @"Spotify", @"python3": T(@"programme Python"),
+                             @"Python": T(@"programme Python"), @"mDNSResponder": @"Bonjour", @"com.docker.backend": @"Docker"};
     return connus[p[@"nom"]] ?: p[@"nom"];
 }
 
 - (void)libererPort:(NSDictionary *)p {
     NSString *nom = p[@"nom"];
-    [self confirmer:[NSString stringWithFormat:@"Libérer le port %@ ?", p[@"port"]]
-             detail:[NSString stringWithFormat:@"%@ sera fermé. S'il s'agit d'une app, elle pourra vous proposer d'enregistrer.", nom]
-             bouton:@"Libérer"
+    [self confirmer:[NSString stringWithFormat:T(@"Libérer le port %@ ?"), p[@"port"]]
+             detail:[NSString stringWithFormat:T(@"%@ sera fermé. S'il s'agit d'une app, elle pourra vous proposer d'enregistrer."), nom]
+             bouton:T(@"Libérer")
               alors:^{
                   pid_t pid = [p[@"pid"] intValue];
                   NSRunningApplication *a = [NSRunningApplication runningApplicationWithProcessIdentifier:pid];
@@ -2135,43 +2136,44 @@ static void poserEnBas(Dessin *d, NSView *v) {
     BOOL reseau = [p[@"reseau"] boolValue];
     Element *e = elRang([NSString stringWithFormat:@"%@ · %@", p[@"port"], [self descriptionPort:p]],
                         [NSString stringWithFormat:@"%@ · %@ · %@ · %@", p[@"nom"], p[@"proto"],
-                         reseau ? @"tout le réseau" : @"ce Mac seulement", p[@"adresse"]]);
+                         reseau ? T(@"tout le réseau") : T(@"ce Mac seulement"), p[@"adresse"]]);
     e.symbole = reseau ? @"network" : @"laptopcomputer";
     e.couleurSymbole = reseau ? NSColor.systemOrangeColor : NSColor.systemGreenColor;
     e.rond = YES;
     __weak Gestionnaire *f = self;
-    e.lien = @"Libérer";
+    e.lien = T(@"Libérer");
     e.clicLien = ^{ [f libererPort:p]; };
     NSString *url = [NSString stringWithFormat:@"http://localhost:%@", p[@"port"]];
     BOOL tcp = [p[@"proto"] isEqualToString:@"TCP"];
     e.actions = ^NSArray *{
         NSMutableArray *a = [NSMutableArray array];
-        if (tcp) [a addObject:actionGlisse(@"Ouvrir", NSColor.systemBlueColor, NO, ^{ [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:url]]; })];
-        [a addObject:actionGlisse(@"Libérer", NSColor.systemRedColor, YES, ^{ [f libererPort:p]; })];
+        if (tcp) [a addObject:actionGlisse(T(@"Ouvrir"), NSColor.systemBlueColor, NO, ^{ [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:url]]; })];
+        [a addObject:actionGlisse(T(@"Libérer"), NSColor.systemRedColor, YES, ^{ [f libererPort:p]; })];
         return a;
     };
     e.menu = ^(NSMenu *m) {
-        if (tcp) [m addItem:itemMenu(@"Ouvrir dans le navigateur", @"safari", ^{ [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:url]]; })];
-        [m addItem:itemMenu(@"Copier l'adresse", @"doc.on.doc", ^{
+        if (tcp) [m addItem:itemMenu(T(@"Ouvrir dans le navigateur"), @"safari", ^{ [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:url]]; })];
+        [m addItem:itemMenu(T(@"Copier l'adresse"), @"doc.on.doc", ^{
             [NSPasteboard.generalPasteboard clearContents];
             [NSPasteboard.generalPasteboard setString:p[@"adresse"] forType:NSPasteboardTypeString];
         })];
         [m addItem:NSMenuItem.separatorItem];
-        [m addItem:itemMenu(@"Libérer le port", @"xmark.circle", ^{ [f libererPort:p]; })];
+        [m addItem:itemMenu(T(@"Libérer le port"), @"xmark.circle", ^{ [f libererPort:p]; })];
     };
     return e;
 }
 
 - (NSArray<Element *> *)pagePorts {
     if (!self.segPorts) {
-        self.segPorts = [self segments:@[@"En écoute", @"Connexions"] choisi:0 action:@selector(recherche:)];
-        self.rechPorts = [self champRecherche:@"Port ou programme (ex. 3000)"];
+        self.segPorts = [self segments:@[T(@"En écoute"), T(@"Connexions")] choisi:0 action:@selector(recherche:)];
+        self.rechPorts = [self champRecherche:T(@"Port ou programme (ex. 3000)")];
     }
     NSUInteger reseau = 0;
     for (NSDictionary *p in self.ports) if ([p[@"reseau"] boolValue]) reseau++;
     NSMutableArray *els = [NSMutableArray arrayWithObject:elTitre(@"Ports",
-        [NSString stringWithFormat:@"%lu ports ouverts · %lu visible%@ sur le réseau", (unsigned long)self.ports.count,
-                                   (unsigned long)reseau, reseau > 1 ? @"s" : @""])];
+        [NSString stringWithFormat:@"%@ · %@",
+         [NSString stringWithFormat:TN((long)self.ports.count, @"%lu port ouvert", @"%lu ports ouverts"), (unsigned long)self.ports.count],
+         [NSString stringWithFormat:TN((long)reseau, @"%lu visible sur le réseau", @"%lu visibles sur le réseau"), (unsigned long)reseau]])];
     [els addObject:elVue(barreOutils(@[self.segPorts, self.rechPorts]), 44)];
     NSString *q = self.rechPorts.stringValue.lowercaseString;
     if (self.segPorts.selectedSegment == 0) {
@@ -2184,13 +2186,13 @@ static void poserEnBas(Dessin *d, NSView *v) {
                 [rangs addObject:[self rangPort:p]];
             }
             if (!rangs.count) continue;
-            [els addObject:elEntete(surReseau.boolValue ? @"Visibles sur le réseau" : @"Ce Mac seulement")];
+            [els addObject:elEntete(surReseau.boolValue ? T(@"Visibles sur le réseau") : T(@"Ce Mac seulement"))];
             [els addObjectsFromArray:rangs];
-            if (surReseau.boolValue) [els addObject:elPied(@"D'autres appareils de votre réseau peuvent se connecter à ces ports.")];
+            if (surReseau.boolValue) [els addObject:elPied(T(@"D'autres appareils de votre réseau peuvent se connecter à ces ports."))];
         }
-        if (self.ports.count == 0) [els addObject:elPied(self.lectureEnCours ? @"Lecture des ports…" : @"Aucun port ouvert par vos programmes.")];
-        [els addObject:elPied(@"« Libérer » ferme le programme qui occupe le port, après confirmation. Les services de macOS lancés "
-                              @"en administrateur n'apparaissent pas : il faudrait le mot de passe pour les voir.")];
+        if (self.ports.count == 0) [els addObject:elPied(self.lectureEnCours ? T(@"Lecture des ports…") : T(@"Aucun port ouvert par vos programmes."))];
+        [els addObject:elPied(T(@"« Libérer » ferme le programme qui occupe le port, après confirmation. Les services de macOS lancés "
+                                @"en administrateur n'apparaissent pas : il faudrait le mot de passe pour les voir."))];
     } else {
         NSMutableDictionary<NSString *, NSMutableArray *> *parProg = [NSMutableDictionary dictionary];
         for (NSDictionary *c in self.connexions) {
@@ -2208,13 +2210,13 @@ static void poserEnBas(Dessin *d, NSView *v) {
                 NSString *distant = c[@"distant"];
                 NSRange dp = [distant rangeOfString:@":" options:NSBackwardsSearch];
                 NSString *port = dp.location != NSNotFound ? [distant substringFromIndex:dp.location + 1] : @"";
-                NSString *service = [port isEqualToString:@"443"] ? @"web sécurisé" : [port isEqualToString:@"80"] ? @"web"
-                                  : [port isEqualToString:@"993"] ? @"courriel" : [port isEqualToString:@"22"] ? @"SSH" : @"";
-                Element *e = elRang([@"vers " stringByAppendingString:distant],
-                                    [NSString stringWithFormat:@"%@depuis %@", service.length ? [service stringByAppendingString:@" · "] : @"", c[@"local"]]);
+                NSString *service = [port isEqualToString:@"443"] ? T(@"web sécurisé") : [port isEqualToString:@"80"] ? @"web"
+                                  : [port isEqualToString:@"993"] ? T(@"courriel") : [port isEqualToString:@"22"] ? @"SSH" : @"";
+                Element *e = elRang([NSString stringWithFormat:T(@"vers %@"), distant],
+                                    [NSString stringWithFormat:T(@"%@depuis %@"), service.length ? [service stringByAppendingString:@" · "] : @"", c[@"local"]]);
                 e.symbole = @"arrow.up.right"; e.couleurSymbole = NSColor.systemBlueColor; e.rond = YES;
                 e.menu = ^(NSMenu *m) {
-                    [m addItem:itemMenu(@"Copier l'adresse", @"doc.on.doc", ^{
+                    [m addItem:itemMenu(T(@"Copier l'adresse"), @"doc.on.doc", ^{
                         [NSPasteboard.generalPasteboard clearContents];
                         [NSPasteboard.generalPasteboard setString:distant forType:NSPasteboardTypeString];
                     })];
@@ -2222,7 +2224,7 @@ static void poserEnBas(Dessin *d, NSView *v) {
                 [els addObject:e];
             }
         }
-        if (!noms.count) [els addObject:elPied(@"Aucune connexion en cours.")];
+        if (!noms.count) [els addObject:elPied(T(@"Aucune connexion en cours."))];
     }
     return els;
 }
@@ -2246,7 +2248,7 @@ static long long allouee(NSString *chemin) {
 
 static NSString *octets(long long o) {
     double go = o / 1e9;
-    return go >= 1 ? [NSString stringWithFormat:@"%@ Go", fr(go, go < 10 ? 1 : 0)] : [NSString stringWithFormat:@"%ld Mo", lround(o / 1e6)];
+    return go >= 1 ? [NSString stringWithFormat:T(@"%@ Go"), decimales(go, go < 10 ? 1 : 0)] : [NSString stringWithFormat:T(@"%ld Mo"), lround(o / 1e6)];
 }
 
 - (void)analyserDisque:(BOOL)forcer {
@@ -2263,9 +2265,9 @@ static NSString *octets(long long o) {
         NSString *(^ici)(NSString *) = ^NSString *(NSString *c) { return [m stringByAppendingPathComponent:c]; };
 
         // catégories (barre colorée)
-        NSArray *defs = @[@[@"Documents", @"Documents", NSColor.systemBlueColor], @[@"Bureau", @"Desktop", NSColor.systemCyanColor],
-                          @[@"Téléchargements", @"Downloads", NSColor.systemPinkColor], @[@"Vidéos", @"Movies", NSColor.systemRedColor],
-                          @[@"Musique", @"Music", NSColor.systemPurpleColor], @[@"Photos", @"Pictures", NSColor.systemYellowColor],
+        NSArray *defs = @[@[@"Documents", @"Documents", NSColor.systemBlueColor], @[T(@"Bureau"), @"Desktop", NSColor.systemCyanColor],
+                          @[T(@"Téléchargements"), @"Downloads", NSColor.systemPinkColor], @[T(@"Vidéos"), @"Movies", NSColor.systemRedColor],
+                          @[T(@"Musique"), @"Music", NSColor.systemPurpleColor], @[T(@"Photos"), @"Pictures", NSColor.systemYellowColor],
                           @[@"Docker", @"Library/Containers/com.docker.docker", NSColor.systemIndigoColor],
                           @[@"Caches", @"Library/Caches", NSColor.systemOrangeColor], @[@"Android", @"Library/Android", NSColor.systemGreenColor]];
         NSMutableArray *categories = [NSMutableArray array];
@@ -2294,20 +2296,20 @@ static NSString *octets(long long o) {
             }
         }
         NSString *sousCaches = aFermer.count
-            ? [NSString stringWithFormat:@"Fichiers temporaires que les apps recréent au besoin. %@ : fermé puis rouvert.",
+            ? [NSString stringWithFormat:T(@"Fichiers temporaires que les apps recréent au besoin. %@ : fermé puis rouvert."),
                [aFermer componentsJoinedByString:@", "]]
-            : @"Fichiers temporaires que les apps recréent au besoin.";
+            : T(@"Fichiers temporaires que les apps recréent au besoin.");
         if (tCaches > 50e6)
-            [recos addObject:@{@"titre": @"Vider les caches des apps", @"sous": sousCaches,
+            [recos addObject:@{@"titre": T(@"Vider les caches des apps"), @"sous": sousCaches,
                                @"octets": @(tCaches), @"sym": @"arrow.clockwise", @"couleur": NSColor.systemOrangeColor,
-                               @"action": @"corbeille", @"lien": @"Vider", @"chemins": caches}];
+                               @"action": @"corbeille", @"lien": T(@"Vider"), @"chemins": caches}];
         // 2. installation de Docker restée en cours
         NSString *dockerInst = ici(@"Library/Application Support/com.docker.install/in_progress");
         long long tDi = tailleDe(dockerInst);
         if (tDi > 50e6)
-            [recos addObject:@{@"titre": @"Installation de Docker inachevée", @"sous": @"Une copie de Docker restée en cours d'installation.",
+            [recos addObject:@{@"titre": T(@"Installation de Docker inachevée"), @"sous": T(@"Une copie de Docker restée en cours d'installation."),
                                @"octets": @(tDi), @"sym": @"xmark", @"couleur": NSColor.systemIndigoColor,
-                               @"action": @"corbeille", @"lien": @"Supprimer", @"chemins": @[dockerInst]}];
+                               @"action": @"corbeille", @"lien": T(@"Supprimer"), @"chemins": @[dockerInst]}];
         // 3. restes des outils de mise à jour (anciennes versions d'Edge, cache de GoogleUpdater)
         NSMutableArray *restes = [NSMutableArray array];
         long long tRestes = 0;
@@ -2329,9 +2331,9 @@ static NSString *octets(long long o) {
         long long tCrx = tailleDe(crx);
         if (tCrx > 1e6) { [restes addObject:crx]; tRestes += tCrx; }
         if (tRestes > 50e6)
-            [recos addObject:@{@"titre": @"Restes des mises à jour d'Edge et de Chrome", @"sous": @"Anciennes versions et fichiers téléchargés gardés par leurs outils de mise à jour.",
+            [recos addObject:@{@"titre": T(@"Restes des mises à jour d'Edge et de Chrome"), @"sous": T(@"Anciennes versions et fichiers téléchargés gardés par leurs outils de mise à jour."),
                                @"octets": @(tRestes), @"sym": @"arrow.triangle.2.circlepath", @"couleur": NSColor.systemBlueColor,
-                               @"action": @"corbeille", @"lien": @"Supprimer", @"chemins": restes}];
+                               @"action": @"corbeille", @"lien": T(@"Supprimer"), @"chemins": restes}];
         // 4. vieux installeurs dans Téléchargements (plus d'une semaine)
         NSMutableArray *inst = [NSMutableArray array];
         long long tInst = 0;
@@ -2346,30 +2348,31 @@ static NSString *octets(long long o) {
             if (t > 0) { [inst addObject:c]; tInst += t; }
         }
         if (tInst > 50e6)
-            [recos addObject:@{@"titre": [NSString stringWithFormat:@"%lu vieux installeur%@ dans Téléchargements", (unsigned long)inst.count, inst.count > 1 ? @"s" : @""],
-                               @"sous": @"Fichiers .dmg et .pkg de plus d'une semaine : les apps sont déjà installées.",
+            [recos addObject:@{@"titre": [NSString stringWithFormat:TN((long)inst.count, @"%lu vieux installeur dans Téléchargements",
+                                                                       @"%lu vieux installeurs dans Téléchargements"), (unsigned long)inst.count],
+                               @"sous": T(@"Fichiers .dmg et .pkg de plus d'une semaine : les apps sont déjà installées."),
                                @"octets": @(tInst), @"sym": @"shippingbox", @"couleur": NSColor.systemPinkColor,
-                               @"action": @"corbeille", @"lien": @"Supprimer", @"chemins": inst}];
+                               @"action": @"corbeille", @"lien": T(@"Supprimer"), @"chemins": inst}];
         // 5. émulateur Android (à vous de voir)
         NSString *android = ici(@"Library/Android/sdk/system-images");
         long long tAnd = tailleDe(android);
         if (tAnd > 500e6)
-            [recos addObject:@{@"titre": @"Émulateur Android", @"sous": @"À supprimer seulement si vous ne développez plus pour Android.",
+            [recos addObject:@{@"titre": T(@"Émulateur Android"), @"sous": T(@"À supprimer seulement si vous ne développez plus pour Android."),
                                @"octets": @(tAnd), @"sym": @"iphone", @"couleur": NSColor.systemGreenColor,
-                               @"action": @"afficher", @"lien": @"Afficher", @"chemins": @[android]}];
+                               @"action": @"afficher", @"lien": T(@"Afficher"), @"chemins": @[android]}];
         // 6. disque de Docker : à nettoyer depuis Docker (sinon on perd les conteneurs)
         NSString *raw = ici(@"Library/Containers/com.docker.docker/Data/vms/0/data/Docker.raw");
         long long tRaw = allouee(raw);
         if (tRaw > 1e9)
-            [recos addObject:@{@"titre": @"Disque de Docker", @"sous": @"Nettoyez les images et conteneurs inutilisés depuis Docker (Troubleshoot › Clean / Purge data).",
+            [recos addObject:@{@"titre": T(@"Disque de Docker"), @"sous": T(@"Nettoyez les images et conteneurs inutilisés depuis Docker (Troubleshoot › Clean / Purge data)."),
                                @"octets": @(tRaw), @"sym": @"externaldrive", @"couleur": NSColor.systemIndigoColor,
-                               @"action": @"docker", @"lien": @"Ouvrir Docker", @"chemins": @[raw]}];
+                               @"action": @"docker", @"lien": T(@"Ouvrir Docker"), @"chemins": @[raw]}];
         // 7. la Corbeille
         long long tCorb = tailleDe(ici(@".Trash"));
         if (tCorb > 20e6)
-            [recos addObject:@{@"titre": @"Vider la Corbeille", @"sous": @"Ce qui est dans la Corbeille occupe toujours le disque.",
+            [recos addObject:@{@"titre": T(@"Vider la Corbeille"), @"sous": T(@"Ce qui est dans la Corbeille occupe toujours le disque."),
                                @"octets": @(tCorb), @"sym": @"trash", @"couleur": NSColor.systemRedColor,
-                               @"action": @"vider", @"lien": @"Vider", @"chemins": @[ici(@".Trash")]}];
+                               @"action": @"vider", @"lien": T(@"Vider"), @"chemins": @[ici(@".Trash")]}];
         [recos sortUsingComparator:^NSComparisonResult(NSDictionary *a, NSDictionary *b) { return [b[@"octets"] compare:a[@"octets"]]; }];
         long long liberable = 0;
         for (NSDictionary *r in recos) if (![r[@"action"] isEqualToString:@"afficher"] && ![r[@"action"] isEqualToString:@"docker"]) liberable += [r[@"octets"] longLongValue];
@@ -2478,18 +2481,17 @@ static BOOL suppressionPermise(NSString *c) {
         dispatch_async(dispatch_get_main_queue(), ^{
             NSAlert *a = [NSAlert new];
             a.messageText = titre;
-            NSMutableString *info = [NSMutableString stringWithString:@"« Supprimer définitivement » libère la place tout de suite. "
-                                                                      @"« Mettre à la corbeille » permet de changer d'avis tant qu'elle n'est pas vidée."];
+            NSMutableString *info = [NSMutableString stringWithString:T(@"« Supprimer définitivement » libère la place tout de suite. "
+                                                                        @"« Mettre à la corbeille » permet de changer d'avis tant qu'elle n'est pas vidée.")];
             if (apps.count) {
-                BOOL plusieurs = apps.count > 1;
-                [info appendFormat:@"\n\n%@ %@ encore ces fichiers : %@ (de force si besoin), puis %@.",
-                 [[apps valueForKey:@"localizedName"] componentsJoinedByString:@", "], plusieurs ? @"utilisent" : @"utilise",
-                 plusieurs ? @"elles seront fermées" : @"elle sera fermée", plusieurs ? @"rouvertes" : @"rouverte"];
+                [info appendFormat:TN((long)apps.count, @"\n\n%@ utilise encore ces fichiers : elle sera fermée (de force si besoin), puis rouverte.",
+                                      @"\n\n%@ utilisent encore ces fichiers : elles seront fermées (de force si besoin), puis rouvertes."),
+                 [[apps valueForKey:@"localizedName"] componentsJoinedByString:@", "]];
             }
             a.informativeText = info;
-            [a addButtonWithTitle:@"Supprimer définitivement"].hasDestructiveAction = YES;
-            [a addButtonWithTitle:@"Mettre à la corbeille"];
-            [a addButtonWithTitle:@"Annuler"].keyEquivalent = @"\033";
+            [a addButtonWithTitle:T(@"Supprimer définitivement")].hasDestructiveAction = YES;
+            [a addButtonWithTitle:T(@"Mettre à la corbeille")];
+            [a addButtonWithTitle:T(@"Annuler")].keyEquivalent = @"\033";
             [a beginSheetModalForWindow:f.fenetre completionHandler:^(NSModalResponse r) {
                 if (r == NSAlertThirdButtonReturn) return;
                 [f executerSuppression:permis definitif:(r == NSAlertFirstButtonReturn) apps:apps];
@@ -2542,8 +2544,8 @@ static BOOL suppressionPermise(NSString *c) {
             for (NSURL *u in aRouvrir) [NSWorkspace.sharedWorkspace openApplicationAtURL:u configuration:cf completionHandler:nil];
             f.suppressionEnCours = NO;
             if (libere > 0)
-                f.message = definitif ? [NSString stringWithFormat:@"%@ libérés.", octets(libere)]
-                                      : [NSString stringWithFormat:@"%@ mis à la corbeille : videz-la pour récupérer la place.", octets(libere)];
+                f.message = definitif ? [NSString stringWithFormat:T(@"%@ libérés."), octets(libere)]
+                                      : [NSString stringWithFormat:T(@"%@ mis à la corbeille : videz-la pour récupérer la place."), octets(libere)];
             [f oublier:partis];
             if (echecs.count) [f signalerEchecs:echecs];
             [f reanalyserApresSuppression];
@@ -2555,16 +2557,16 @@ static BOOL suppressionPermise(NSString *c) {
 - (void)signalerEchecs:(NSArray<NSDictionary *> *)echecs {
     NSUInteger n = echecs.count;
     NSAlert *a = [NSAlert new];
-    a.messageText = n > 1 ? [NSString stringWithFormat:@"%lu éléments n'ont pas pu être supprimés", (unsigned long)n]
-                          : @"Un élément n'a pas pu être supprimé";
+    a.messageText = n > 1 ? [NSString stringWithFormat:T(@"%lu éléments n'ont pas pu être supprimés"), (unsigned long)n]
+                          : T(@"Un élément n'a pas pu être supprimé");
     NSMutableString *info = [NSMutableString string];
     for (NSUInteger i = 0; i < MIN(4, n); i++)
-        [info appendFormat:@"• %@ : %@\n", [echecs[i][@"chemin"] lastPathComponent], echecs[i][@"erreur"]];
-    if (n > 4) [info appendFormat:@"• et %lu autres\n", (unsigned long)(n - 4)];
-    [info appendString:@"\nGardien peut forcer la suppression avec votre mot de passe administrateur (fichiers de votre dossier uniquement)."];
+        [info appendFormat:T(@"• %@ : %@\n"), [echecs[i][@"chemin"] lastPathComponent], echecs[i][@"erreur"]];
+    if (n > 4) [info appendFormat:T(@"• et %lu autres\n"), (unsigned long)(n - 4)];
+    [info appendString:T(@"\nGardien peut forcer la suppression avec votre mot de passe administrateur (fichiers de votre dossier uniquement).")];
     a.informativeText = info;
-    [a addButtonWithTitle:@"Forcer avec le mot de passe"].hasDestructiveAction = YES;
-    [a addButtonWithTitle:@"Laisser"];
+    [a addButtonWithTitle:T(@"Forcer avec le mot de passe")].hasDestructiveAction = YES;
+    [a addButtonWithTitle:T(@"Laisser")];
     __weak Gestionnaire *f = self;
     [a beginSheetModalForWindow:self.fenetre completionHandler:^(NSModalResponse r) {
         if (r != NSAlertFirstButtonReturn) return;
@@ -2577,12 +2579,13 @@ static BOOL suppressionPermise(NSString *c) {
         }
         if (!bouts.count) return;
         NSString *source = [NSString stringWithFormat:@"do shell script \"/usr/bin/chflags -R nouchg,nouappnd \" & %1$@ & \"; /bin/rm -rf \" & %1$@ with administrator privileges "
-                                                      @"with prompt \"Gardien a besoin de votre mot de passe pour supprimer des fichiers protégés.\"",
-                            [bouts componentsJoinedByString:@" & \" \" & "]];
+                                                      @"with prompt \"%2$@\"",
+                            [bouts componentsJoinedByString:@" & \" \" & "],
+                            T(@"Gardien a besoin de votre mot de passe pour supprimer des fichiers protégés.")];   // sans guillemets
         NSDictionary *err = nil;
         [[[NSAppleScript alloc] initWithSource:source] executeAndReturnError:&err];
         if (!err) {
-            f.message = @"Fichiers protégés supprimés.";
+            f.message = T(@"Fichiers protégés supprimés.");
             [f oublier:[echecs valueForKey:@"chemin"]];
         }
         [f reanalyserApresSuppression];
@@ -2592,7 +2595,7 @@ static BOOL suppressionPermise(NSString *c) {
 
 - (void)viderCorbeille {
     __weak Gestionnaire *f = self;
-    [self confirmer:@"Vider la Corbeille ?" detail:@"Les éléments de la Corbeille seront supprimés définitivement." bouton:@"Vider"
+    [self confirmer:T(@"Vider la Corbeille ?") detail:T(@"Les éléments de la Corbeille seront supprimés définitivement.") bouton:T(@"Vider")
               alors:^{
                   f.suppressionEnCours = YES;
                   [f reconstruire];
@@ -2608,7 +2611,7 @@ static BOOL suppressionPermise(NSString *c) {
                           if (reste)            // éléments verrouillés : le Finder sait les vider
                               [[[NSAppleScript alloc] initWithSource:@"tell application \"Finder\" to empty trash"] executeAndReturnError:nil];
                           f.suppressionEnCours = NO;
-                          f.message = avant > 0 ? [NSString stringWithFormat:@"Corbeille vidée : %@ libérés.", octets(avant)] : @"Corbeille vidée.";
+                          f.message = avant > 0 ? [NSString stringWithFormat:T(@"Corbeille vidée : %@ libérés."), octets(avant)] : T(@"Corbeille vidée.");
                           [f oublier:@[corbeille]];
                           [f reanalyserApresSuppression];
                           [f reconstruire];
@@ -2664,7 +2667,7 @@ static BOOL suppressionPermise(NSString *c) {
         [NSColor.systemGrayColor setFill];
         NSRectFill(NSMakeRect(x, barre.origin.y, MAX(0, w), barre.size.height));
         [NSGraphicsContext restoreGraphicsState];
-        [legende addObject:@[cats.count ? @"macOS et autres" : @"Utilisé", NSColor.systemGrayColor, @(autres)]];
+        [legende addObject:@[cats.count ? T(@"macOS et autres") : T(@"Utilisé"), NSColor.systemGrayColor, @(autres)]];
         CGFloat lx = 0, ly = 36;
         NSDictionary *a = @{NSFontAttributeName: [NSFont systemFontOfSize:12], NSForegroundColorAttributeName: C_TEXTE2};
         for (NSArray *l in legende) {
@@ -2683,26 +2686,26 @@ static BOOL suppressionPermise(NSString *c) {
 - (NSArray<Element *> *)pageStockage {
     __weak Gestionnaire *f = self;
     NSDictionary *disque = D(self.barre.statut[@"disque"]);
-    NSString *sous = disque ? [NSString stringWithFormat:@"%@ Go disponibles sur %@ Go", fr(N(disque[@"libre_go"], 0), 0), fr(N(disque[@"total_go"], 0), 0)]
-                            : @"Espace disque";
-    NSMutableArray *els = [NSMutableArray arrayWithObject:elTitre(@"Stockage", sous)];
+    NSString *sous = disque ? [NSString stringWithFormat:T(@"%@ Go disponibles sur %@ Go"), decimales(N(disque[@"libre_go"], 0), 0), decimales(N(disque[@"total_go"], 0), 0)]
+                            : T(@"Espace disque");
+    NSMutableArray *els = [NSMutableArray arrayWithObject:elTitre(T(@"Stockage"), sous)];
     [els addObject:elVue([self barreStockage], 80)];
     if (!self.analyse) {
-        [els addObject:elPied(@"Analyse du disque en cours… La première fois, cela peut prendre une minute, et macOS peut vous "
-                              @"demander d'autoriser Gardien à lire vos dossiers Documents, Bureau et Téléchargements.")];
+        [els addObject:elPied(T(@"Analyse du disque en cours… La première fois, cela peut prendre une minute, et macOS peut vous "
+                                @"demander d'autoriser Gardien à lire vos dossiers Documents, Bureau et Téléchargements."))];
         return els;
     }
     if (self.suppressionEnCours || self.message) {
-        Element *m = elRang(self.suppressionEnCours ? @"Suppression en cours…" : self.message,
-                            self.suppressionEnCours ? @"Les apps concernées sont fermées puis rouvertes" : nil);
+        Element *m = elRang(self.suppressionEnCours ? T(@"Suppression en cours…") : self.message,
+                            self.suppressionEnCours ? T(@"Les apps concernées sont fermées puis rouvertes") : nil);
         m.symbole = self.suppressionEnCours ? @"hourglass" : @"checkmark";
         m.couleurSymbole = self.suppressionEnCours ? NSColor.systemGrayColor : NSColor.systemGreenColor;
         m.rond = YES;
         [els addObject:elEspace(8)];
         [els addObject:m];
     }
-    Element *t = elEntete(@"Recommandations");
-    t.lien = (self.analyseEnCours || self.suppressionEnCours) ? nil : @"Actualiser";
+    Element *t = elEntete(T(@"Recommandations"));
+    t.lien = (self.analyseEnCours || self.suppressionEnCours) ? nil : T(@"Actualiser");
     t.clicLien = ^{ [f analyserDisque:YES]; [f reconstruire]; };
     [els addObject:t];
     NSArray *recos = A(self.analyse[@"recommandations"]);
@@ -2719,12 +2722,12 @@ static BOOL suppressionPermise(NSString *c) {
         }
         [els addObject:e];
     }
-    if (!recos.count) [els addObject:elPied(@"Rien d'évident à supprimer : les gros fichiers sont listés ci-dessous.")];
+    if (!recos.count) [els addObject:elPied(T(@"Rien d'évident à supprimer : les gros fichiers sont listés ci-dessous."))];
     NSArray *fichiers = A(self.analyse[@"fichiers"]);
     if (fichiers.count) {
-        [els addObject:elEntete(@"Fichiers les plus lourds de votre dossier")];
+        [els addObject:elEntete(T(@"Fichiers les plus lourds de votre dossier"))];
         NSDateFormatter *mois = [NSDateFormatter new];
-        mois.locale = [NSLocale localeWithLocaleIdentifier:@"fr_FR"];
+        mois.locale = localeGardien();
         mois.dateFormat = @"MMMM yyyy";
         for (NSDictionary *fi in fichiers) {
             NSString *c = fi[@"chemin"];
@@ -2736,24 +2739,24 @@ static BOOL suppressionPermise(NSString *c) {
             e.chevron = YES;
             NSURL *u = [NSURL fileURLWithPath:c];
             NSString *nom = c.lastPathComponent;
-            void (^corbeille)(void) = ^{ [f supprimer:@[c] titre:[NSString stringWithFormat:@"Supprimer « %@ » ?", nom]]; };
+            void (^corbeille)(void) = ^{ [f supprimer:@[c] titre:[NSString stringWithFormat:T(@"Supprimer « %@ » ?"), nom]]; };
             e.clic = ^{ [NSWorkspace.sharedWorkspace activateFileViewerSelectingURLs:@[u]]; };
             e.actions = ^NSArray *{
-                return @[actionGlisse(@"Afficher", NSColor.systemBlueColor, NO, ^{ [NSWorkspace.sharedWorkspace activateFileViewerSelectingURLs:@[u]]; }),
-                         actionGlisse(@"Supprimer", NSColor.systemRedColor, YES, corbeille)];
+                return @[actionGlisse(T(@"Afficher"), NSColor.systemBlueColor, NO, ^{ [NSWorkspace.sharedWorkspace activateFileViewerSelectingURLs:@[u]]; }),
+                         actionGlisse(T(@"Supprimer"), NSColor.systemRedColor, YES, corbeille)];
             };
             e.menu = ^(NSMenu *m) {
-                [m addItem:itemMenu(@"Ouvrir", @"arrow.up.forward.app", ^{ [NSWorkspace.sharedWorkspace openURL:u]; })];
-                [m addItem:itemMenu(@"Afficher dans le Finder", @"folder", ^{ [NSWorkspace.sharedWorkspace activateFileViewerSelectingURLs:@[u]]; })];
+                [m addItem:itemMenu(T(@"Ouvrir"), @"arrow.up.forward.app", ^{ [NSWorkspace.sharedWorkspace openURL:u]; })];
+                [m addItem:itemMenu(T(@"Afficher dans le Finder"), @"folder", ^{ [NSWorkspace.sharedWorkspace activateFileViewerSelectingURLs:@[u]]; })];
                 [m addItem:NSMenuItem.separatorItem];
-                [m addItem:itemMenu(@"Supprimer…", @"trash", corbeille)];
+                [m addItem:itemMenu(T(@"Supprimer…"), @"trash", corbeille)];
             };
             [els addObject:e];
         }
     }
-    [els addObject:elPied(@"Gardien vous demande à chaque fois : supprimer définitivement (la place est libérée tout de suite) ou "
-                          @"mettre à la corbeille. Les apps qui utilisent encore les fichiers sont fermées puis rouvertes. Gardien ne "
-                          @"propose jamais les fichiers de macOS, ni ceux de votre Bibliothèque en dehors des cas listés ci-dessus.")];
+    [els addObject:elPied(T(@"Gardien vous demande à chaque fois : supprimer définitivement (la place est libérée tout de suite) ou "
+                            @"mettre à la corbeille. Les apps qui utilisent encore les fichiers sont fermées puis rouvertes. Gardien ne "
+                            @"propose jamais les fichiers de macOS, ni ceux de votre Bibliothèque en dehors des cas listés ci-dessus."))];
     return els;
 }
 
@@ -2778,11 +2781,11 @@ static BOOL suppressionPermise(NSString *c) {
     in.dateFormat = @"yyyy-MM-dd";
     NSDate *d = [in dateFromString:date];
     if (!d) return date;
-    if ([NSCalendar.currentCalendar isDateInToday:d]) return @"Aujourd'hui";
-    if ([NSCalendar.currentCalendar isDateInYesterday:d]) return @"Hier";
+    if ([NSCalendar.currentCalendar isDateInToday:d]) return T(@"Aujourd'hui");
+    if ([NSCalendar.currentCalendar isDateInYesterday:d]) return T(@"Hier");
     NSDateFormatter *out = [NSDateFormatter new];
-    out.locale = [NSLocale localeWithLocaleIdentifier:@"fr_FR"];
-    out.dateFormat = @"EEEE d MMMM";
+    out.locale = localeGardien();
+    out.dateFormat = T(@"EEEE d MMMM");
     NSString *s = [out stringFromDate:d];
     return [[[s substringToIndex:1] uppercaseString] stringByAppendingString:[s substringFromIndex:1]];
 }
@@ -2790,13 +2793,13 @@ static BOOL suppressionPermise(NSString *c) {
 - (NSArray<Element *> *)pageJournal {
     if (!self.filtresJournal) {
         self.filtresJournal = [Pastilles new];
-        self.filtresJournal.titres = @[@"Tout", @"Ralentis", @"Fermés", @"Questions", @"Pauses", @"Réglages"];
+        self.filtresJournal.titres = @[T(@"Tout"), T(@"Ralentis"), T(@"Fermés"), @"Questions", @"Pauses", T(@"Réglages")];
         __weak Gestionnaire *f = self;
         self.filtresJournal.change = ^(NSInteger i) { [f reconstruire]; };
         self.filtresJournal.translatesAutoresizingMaskIntoConstraints = NO;
         [self.filtresJournal.widthAnchor constraintEqualToConstant:NSMaxX([[self.filtresJournal cadres].lastObject rectValue])].active = YES;
         [self.filtresJournal.heightAnchor constraintEqualToConstant:32].active = YES;
-        self.rechJournal = [self champRecherche:@"Rechercher"];
+        self.rechJournal = [self champRecherche:T(@"Rechercher")];
     }
     NSArray *filtres = @[@[], @[@"ralenti", @"plafonne", @"normal", @"limite"], @[@"ferme"], @[@"question"], @[@"pause", @"reprise"],
                          @[@"reglages", @"liste"]];
@@ -2810,8 +2813,11 @@ static BOOL suppressionPermise(NSString *c) {
         NSDate *d = [fd dateFromString:e[@"date"]];
         if (d && d.timeIntervalSince1970 >= semaine && [e[@"type"] isEqualToString:@"ralenti"]) ralentisSemaine++;
     }
-    NSMutableArray *els = [NSMutableArray arrayWithObject:elTitre(@"Journal",
-        [NSString stringWithFormat:@"%@ événements · %ld ralentissements cette semaine", milliers(self.evenements.count), (long)ralentisSemaine])];
+    NSMutableArray *els = [NSMutableArray arrayWithObject:elTitre(T(@"Journal"),
+        [NSString stringWithFormat:@"%@ · %@",
+         [NSString stringWithFormat:TN((long)self.evenements.count, @"%@ événement", @"%@ événements"), milliers(self.evenements.count)],
+         [NSString stringWithFormat:TN(ralentisSemaine, @"%ld ralentissement cette semaine", @"%ld ralentissements cette semaine"),
+          (long)ralentisSemaine]])];
     [els addObject:elVue(barreOutils(@[self.filtresJournal, self.rechJournal]), 44)];
     NSString *jour = nil;
     NSUInteger affiches = 0, caches = 0;
@@ -2825,7 +2831,7 @@ static BOOL suppressionPermise(NSString *c) {
         if (![e[@"date"] isEqualToString:jour]) {
             jour = e[@"date"];
             Element *t = elEntete([self titreJour:jour]);
-            if (affiches == 0) { t.lien = @"Exporter"; t.clicLien = ^{ [f exporter]; }; }
+            if (affiches == 0) { t.lien = T(@"Exporter"); t.clicLien = ^{ [f exporter]; }; }
             [els addObject:t];
         }
         Element *r = elRang(e[@"titre"], [e[@"sous"] length] ? e[@"sous"] : nil);
@@ -2835,7 +2841,7 @@ static BOOL suppressionPermise(NSString *c) {
         r.valeur = e[@"heure"];
         NSString *brut = e[@"brut"];
         r.menu = ^(NSMenu *m) {
-            [m addItem:itemMenu(@"Copier la ligne", @"doc.on.doc", ^{
+            [m addItem:itemMenu(T(@"Copier la ligne"), @"doc.on.doc", ^{
                 [NSPasteboard.generalPasteboard clearContents];
                 [NSPasteboard.generalPasteboard setString:brut forType:NSPasteboardTypeString];
             })];
@@ -2844,15 +2850,15 @@ static BOOL suppressionPermise(NSString *c) {
         affiches++;
     }
     self.evenementsFiltres = gardes;
-    if (!affiches) [els addObject:elPied(@"Aucun événement.")];
-    if (caches) [els addObject:elPied([NSString stringWithFormat:@"%@ événements plus anciens ne sont pas affichés : utilisez la recherche ou « Exporter ».",
+    if (!affiches) [els addObject:elPied(T(@"Aucun événement."))];
+    if (caches) [els addObject:elPied([NSString stringWithFormat:T(@"%@ événements plus anciens ne sont pas affichés : utilisez la recherche ou « Exporter »."),
                                                                  milliers(caches)])];
     return els;
 }
 
 - (void)exporter {
     NSSavePanel *p = [NSSavePanel savePanel];
-    p.nameFieldStringValue = @"Journal Gardien.txt";
+    p.nameFieldStringValue = T(@"Journal Gardien.txt");
     p.allowedContentTypes = @[UTTypePlainText];
     NSArray *lignes = [[self.evenementsFiltres valueForKey:@"brut"] reverseObjectEnumerator].allObjects;
     [p beginSheetModalForWindow:self.fenetre completionHandler:^(NSModalResponse r) {
@@ -2883,12 +2889,17 @@ static BOOL suppressionPermise(NSString *c) {
     [self performSelector:@selector(appliquer) withObject:nil afterDelay:0.5];
 }
 
-- (void)appliquer {
+- (void)appliquer { [self appliquerPuis:nil]; }
+
+/// Envoie à gardien.py les réglages en attente, puis lance `ensuite` (tout de suite s'il n'y a rien à envoyer) :
+/// deux écritures de config.json ne se croisent pas.
+- (void)appliquerPuis:(void (^)(void))ensuite {
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(appliquer) object:nil];
-    if (!self.enAttente.count) return;
-    NSData *json = [NSJSONSerialization dataWithJSONObject:self.enAttente options:0 error:nil];
+    NSData *json = self.enAttente.count ? [NSJSONSerialization dataWithJSONObject:self.enAttente options:0 error:nil] : nil;
     [self.enAttente removeAllObjects];
-    if (json) [self.barre lancerGardien:@[@"reglages", @"ecrire", [[NSString alloc] initWithData:json encoding:NSUTF8StringEncoding]] ensuite:nil];
+    if (json) [self.barre lancerGardien:@[@"reglages", @"ecrire", [[NSString alloc] initWithData:json encoding:NSUTF8StringEncoding]]
+                                ensuite:ensuite];
+    else if (ensuite) ensuite();
 }
 
 - (void)relireReglagesPuis:(void (^)(void))ensuite {
@@ -2949,43 +2960,43 @@ static BOOL suppressionPermise(NSString *c) {
     return e;
 }
 
-static NSString *(^const fPct)(double) = ^NSString *(double v) { return [NSString stringWithFormat:@"%ld %%", lround(v)]; };
+static NSString *(^const fPct)(double) = ^NSString *(double v) { return pourcent(v); };
 
 // MARK: Paramètres : Processeur, Mémoire
 
 - (NSArray<Element *> *)pageReglagesProcesseur {
     int ncpu = (int)N(self.reglages[@"ncpu"], 8);
-    NSMutableArray *els = [NSMutableArray arrayWithObject:elTitre(@"Processeur", @"Quand Gardien intervient sur un programme gourmand")];
-    [els addObject:elEntete(@"Un programme gourmand")];
-    [els addObject:[self reglage:@"Gourmand au-delà de" chemin:@[@"cpu", @"seuil_processus_pct"] pas:5 min:10 max:100 * ncpu facteur:1 format:fPct]];
-    [els addObject:[self reglage:@"Pendant" chemin:@[@"cpu", @"duree_avant_action_s"] pas:5 min:5 max:600 facteur:1
+    NSMutableArray *els = [NSMutableArray arrayWithObject:elTitre(T(@"Processeur"), T(@"Quand Gardien intervient sur un programme gourmand"))];
+    [els addObject:elEntete(T(@"Un programme gourmand"))];
+    [els addObject:[self reglage:T(@"Gourmand au-delà de") chemin:@[@"cpu", @"seuil_processus_pct"] pas:5 min:10 max:100 * ncpu facteur:1 format:fPct]];
+    [els addObject:[self reglage:T(@"Pendant") chemin:@[@"cpu", @"duree_avant_action_s"] pas:5 min:5 max:600 facteur:1
                           format:^NSString *(double v) { return [NSString stringWithFormat:@"%ld s", lround(v)]; }]];
-    [els addObject:elPied([NSString stringWithFormat:@"100 %% = un cœur entier. Votre Mac en a %d, donc %d %% au maximum. "
-                                                     @"Gardien passe alors le programme en arrière-plan.", ncpu, 100 * ncpu])];
-    [els addObject:elEntete(@"Quand le Mac entier est saturé")];
-    [els addObject:[self curseur:@"Saturé au-delà de" chemin:@[@"cpu", @"seuil_systeme_pct"] min:30 max:100 format:fPct]];
-    [els addObject:[self reglage:@"Limiter le programme à" chemin:@[@"cpu", @"plafond_pct"] pas:5 min:5 max:100 facteur:1 format:fPct]];
-    NSString *(^minutes)(double) = ^NSString *(double v) { return [NSString stringWithFormat:@"%@ min", fr(v, fmod(v, 1) ? 1 : 0)]; };
-    [els addObject:[self reglage:@"Pendant" chemin:@[@"cpu", @"duree_plafond_s"] pas:1 min:1 max:60 facteur:60 format:minutes]];
-    [els addObject:elPied(@"C'est aussi le seuil du rouge dans la barre des menus. Gardien gèle le programme par petites tranches "
-                          @"pour qu'il ne prenne pas plus que la limite.")];
-    [els addObject:elEntete(@"Vous demander de le fermer")];
-    [els addObject:[self reglage:@"Après un abus cumulé de" chemin:@[@"cpu", @"question_apres_s"] pas:1 min:1 max:120 facteur:60 format:minutes]];
-    [els addObject:elPied(@"La question apparaît dans le menu de l'icône, avec une notification.")];
+    [els addObject:elPied([NSString stringWithFormat:T(@"100 %% = un cœur entier. Votre Mac en a %d, donc %d %% au maximum. "
+                                                       @"Gardien passe alors le programme en arrière-plan."), ncpu, 100 * ncpu])];
+    [els addObject:elEntete(T(@"Quand le Mac entier est saturé"))];
+    [els addObject:[self curseur:T(@"Saturé au-delà de") chemin:@[@"cpu", @"seuil_systeme_pct"] min:30 max:100 format:fPct]];
+    [els addObject:[self reglage:T(@"Limiter le programme à") chemin:@[@"cpu", @"plafond_pct"] pas:5 min:5 max:100 facteur:1 format:fPct]];
+    NSString *(^minutes)(double) = ^NSString *(double v) { return [NSString stringWithFormat:@"%@ min", decimales(v, fmod(v, 1) ? 1 : 0)]; };
+    [els addObject:[self reglage:T(@"Pendant") chemin:@[@"cpu", @"duree_plafond_s"] pas:1 min:1 max:60 facteur:60 format:minutes]];
+    [els addObject:elPied(T(@"C'est aussi le seuil du rouge dans la barre des menus. Gardien gèle le programme par petites tranches "
+                            @"pour qu'il ne prenne pas plus que la limite."))];
+    [els addObject:elEntete(T(@"Vous demander de le fermer"))];
+    [els addObject:[self reglage:T(@"Après un abus cumulé de") chemin:@[@"cpu", @"question_apres_s"] pas:1 min:1 max:120 facteur:60 format:minutes]];
+    [els addObject:elPied(T(@"La question apparaît dans le menu de l'icône, avec une notification."))];
     return els;
 }
 
 - (NSArray<Element *> *)pageReglagesMemoire {
-    NSMutableArray *els = [NSMutableArray arrayWithObject:elTitre(@"Mémoire", @"Quand la mémoire est saturée, et que faire")];
-    [els addObject:elEntete(@"Saturée")];
-    [els addObject:[self curseur:@"Quand il reste moins de" chemin:@[@"ram", @"seuil_libre_pct"] min:2 max:50
-                          format:^NSString *(double v) { return [NSString stringWithFormat:@"%ld %% libre", lround(v)]; }]];
-    [els addObject:elPied(@"Ou quand macOS signale lui-même un manque de mémoire. C'est le seuil du rouge pour la RAM.")];
-    [els addObject:elEntete(@"Que faire alors")];
-    [els addObject:[self reglage:@"Proposer de fermer au-delà de" chemin:@[@"ram", @"seuil_app_mo"] pas:0.5 min:0.5 max:32 facteur:1024
-                          format:^NSString *(double v) { return [NSString stringWithFormat:@"%@ Go", fr(v, 1)]; }]];
-    [els addObject:elPied(@"macOS ne permet pas de limiter la mémoire d'une app : Gardien vous propose de fermer la plus grosse, "
-                          @"toutes ses parties comprises.")];
+    NSMutableArray *els = [NSMutableArray arrayWithObject:elTitre(T(@"Mémoire"), T(@"Quand la mémoire est saturée, et que faire"))];
+    [els addObject:elEntete(T(@"Saturée"))];
+    [els addObject:[self curseur:T(@"Quand il reste moins de") chemin:@[@"ram", @"seuil_libre_pct"] min:2 max:50
+                          format:^NSString *(double v) { return [NSString stringWithFormat:T(@"%ld %% libre"), lround(v)]; }]];
+    [els addObject:elPied(T(@"Ou quand macOS signale lui-même un manque de mémoire. C'est le seuil du rouge pour la RAM."))];
+    [els addObject:elEntete(T(@"Que faire alors"))];
+    [els addObject:[self reglage:T(@"Proposer de fermer au-delà de") chemin:@[@"ram", @"seuil_app_mo"] pas:0.5 min:0.5 max:32 facteur:1024
+                          format:^NSString *(double v) { return [NSString stringWithFormat:T(@"%@ Go"), decimales(v, 1)]; }]];
+    [els addObject:elPied(T(@"macOS ne permet pas de limiter la mémoire d'une app : Gardien vous propose de fermer la plus grosse, "
+                            @"toutes ses parties comprises."))];
     return els;
 }
 
@@ -2996,23 +3007,23 @@ static NSString *(^const fPct)(double) = ^NSString *(double v) { return [NSStrin
     int n = nombreVentilateurs();
     NSMutableArray *vit = [NSMutableArray array];
     for (int i = 0; i < n; i++) [vit addObject:milliers(ventilateur(i, "Ac"))];
-    NSString *sous = !n ? @"Aucun ventilateur sur ce Mac"
-                        : [NSString stringWithFormat:@"%d ventilateur%@ · %@ tr/min en ce moment", n, n > 1 ? @"s" : @"",
-                           [vit componentsJoinedByString:@" et "]];
-    NSMutableArray *els = [NSMutableArray arrayWithObject:elTitre(@"Ventilateurs", sous)];
+    NSString *sous = !n ? T(@"Aucun ventilateur sur ce Mac")
+                        : [NSString stringWithFormat:TN(n, @"%d ventilateur · %@ tr/min en ce moment", @"%d ventilateurs · %@ tr/min en ce moment"),
+                           n, [vit componentsJoinedByString:T(@" et ")]];
+    NSMutableArray *els = [NSMutableArray arrayWithObject:elTitre(T(@"Ventilateurs"), sous)];
     __weak Gestionnaire *f = self;
     if (!n) return els;
     if (!installe) {
         [els addObject:elEspace(10)];
-        Element *i = elRang(@"macOS protège les ventilateurs", @"Un petit programme d'aide est nécessaire pour les régler");
+        Element *i = elRang(T(@"macOS protège les ventilateurs"), T(@"Un petit programme d'aide est nécessaire pour les régler"));
         i.symbole = @"lock.fill"; i.couleurSymbole = NSColor.systemGrayColor; i.rond = YES;
         [els addObject:i];
-        Element *b = elRang(@"Installer le réglage des ventilateurs…", nil);
+        Element *b = elRang(T(@"Installer le réglage des ventilateurs…"), nil);
         b.couleurTitre = NSColor.systemBlueColor;
         b.clic = ^{ [f.barre lancerGardien:@[@"ventilateurs", @"installer"] ensuite:^{ [f relireReglagesPuis:^{ [f reconstruire]; }]; }]; };
         [els addObject:b];
-        [els addObject:elPied(@"Votre mot de passe administrateur est demandé une seule fois. Vous pourrez le retirer à tout moment : "
-                              @"les ventilateurs reviennent alors en automatique.")];
+        [els addObject:elPied(T(@"Votre mot de passe administrateur est demandé une seule fois. Vous pourrez le retirer à tout moment : "
+                                @"les ventilateurs reviennent alors en automatique."))];
         return els;
     }
     double mini, maxi;
@@ -3021,7 +3032,7 @@ static NSString *(^const fPct)(double) = ^NSString *(double v) { return [NSStrin
     double voulu = [self nombre:@[@"ventilateurs", @"tr_min"]];
     double tr = MIN(maxi, MAX(mini, voulu > 0 ? voulu : 3500));
 
-    if (!self.segModeVentilo) self.segModeVentilo = [self segments:@[@"Automatique", @"Manuel"] choisi:0 action:@selector(changerModeVentilo:)];
+    if (!self.segModeVentilo) self.segModeVentilo = [self segments:@[T(@"Automatique"), T(@"Manuel")] choisi:0 action:@selector(changerModeVentilo:)];
     self.segModeVentilo.selectedSegment = manuel ? 1 : 0;
     self.segModeVentilo.controlSize = NSControlSizeRegular;
     [els addObject:elEspace(10)];
@@ -3051,11 +3062,11 @@ static NSString *(^const fPct)(double) = ^NSString *(double v) { return [NSStrin
         NSRectFill(NSMakeRect(14, 0, b.size.width - 14, 0.5));
     };
     [zone addSubview:fond];
-    NSTextField *gros = texte(manuel ? milliers(tr) : @"macOS décide", 34, NSFontWeightBold, nil);
+    NSTextField *gros = texte(manuel ? milliers(tr) : T(@"macOS décide"), 34, NSFontWeightBold, nil);
     gros.font = arrondie(34, NSFontWeightBold);
     gros.alignment = NSTextAlignmentCenter;
     gros.autoresizingMask = NSViewWidthSizable;
-    NSTextField *legende = texte(manuel ? @"tours par minute, au minimum" : @"les ventilateurs tournent à la vitesse choisie par macOS",
+    NSTextField *legende = texte(manuel ? T(@"tours par minute, au minimum") : T(@"les ventilateurs tournent à la vitesse choisie par macOS"),
                                  13, NSFontWeightRegular, C_TEXTE2);
     legende.alignment = NSTextAlignmentCenter;
     legende.autoresizingMask = NSViewWidthSizable;
@@ -3086,7 +3097,7 @@ static NSString *(^const fPct)(double) = ^NSString *(double v) { return [NSStrin
             f.segModeVentilo.selectedSegment = 1;
             [f modifier:@[@"ventilateurs", @"mode"] valeur:@"manuel"];
             fs.alphaValue = 1;
-            fl.stringValue = @"tours par minute, au minimum";
+            fl.stringValue = T(@"tours par minute, au minimum");
         }
         fg.stringValue = milliers(v);
         [f modifier:@[@"ventilateurs", @"tr_min"] valeur:@(v)];
@@ -3096,17 +3107,17 @@ static NSString *(^const fPct)(double) = ^NSString *(double v) { return [NSStrin
     pont(s, a);
     [els addObject:elVue(zone, 132)];
     [els addObject:elPied(puceApple()
-        ? @"C'est un minimum : si le Mac chauffe, macOS peut toujours les faire tourner plus vite. Si la puce de ce Mac ignore ce "
-          @"minimum, Gardien fixe la vitesse lui-même et passe au maximum dès 85 °C, jusqu'à ce que le Mac refroidisse."
-        : @"C'est un minimum : si le Mac chauffe, macOS peut toujours les faire tourner plus vite. Gardien ne les "
-          @"ralentira jamais sous ce que macOS décide.")];
+        ? T(@"C'est un minimum : si le Mac chauffe, macOS peut toujours les faire tourner plus vite. Si la puce de ce Mac ignore ce "
+            @"minimum, Gardien fixe la vitesse lui-même et passe au maximum dès 85 °C, jusqu'à ce que le Mac refroidisse.")
+        : T(@"C'est un minimum : si le Mac chauffe, macOS peut toujours les faire tourner plus vite. Gardien ne les "
+            @"ralentira jamais sous ce que macOS décide."))];
     [els addObject:elEspace(14)];
-    Element *retirer = elRang(@"Désinstaller le réglage des ventilateurs", nil);
+    Element *retirer = elRang(T(@"Désinstaller le réglage des ventilateurs"), nil);
     retirer.couleurTitre = NSColor.systemRedColor;
     retirer.clic = ^{
-        [f confirmer:@"Retirer le réglage des ventilateurs ?" detail:@"Les ventilateurs seront de nouveau gérés uniquement par macOS. "
-                                                                    @"Votre mot de passe administrateur sera demandé."
-              bouton:@"Retirer" alors:^{
+        [f confirmer:T(@"Retirer le réglage des ventilateurs ?") detail:T(@"Les ventilateurs seront de nouveau gérés uniquement par macOS. "
+                                                                         @"Votre mot de passe administrateur sera demandé.")
+              bouton:T(@"Retirer") alors:^{
                   [f appliquer];
                   [f.barre lancerGardien:@[@"ventilateurs", @"desinstaller"] ensuite:^{ [f reconstruire]; }];
               }];
@@ -3143,10 +3154,10 @@ static NSString *(^const fPct)(double) = ^NSString *(double v) { return [NSStrin
 
 - (NSString *)resumeLimite:(NSDictionary *)l {
     NSMutableArray *b = [NSMutableArray array];
-    if (N(l[@"cpu_max"], 0) > 0) [b addObject:[NSString stringWithFormat:@"processeur %@ max", pourcent(N(l[@"cpu_max"], 0))]];
-    if ([l[@"priorite_basse"] boolValue]) [b addObject:@"priorité basse"];
+    if (N(l[@"cpu_max"], 0) > 0) [b addObject:[NSString stringWithFormat:T(@"processeur %@ max"), pourcent(N(l[@"cpu_max"], 0))]];
+    if ([l[@"priorite_basse"] boolValue]) [b addObject:T(@"priorité basse")];
     if (N(l[@"ram_max_mo"], 0) > 0)
-        [b addObject:[NSString stringWithFormat:@"%@ au-delà de %@", [S(l[@"ram_action"]) isEqualToString:@"fermer"] ? @"fermer" : @"prévenir",
+        [b addObject:[NSString stringWithFormat:T(@"%@ au-delà de %@"), [S(l[@"ram_action"]) isEqualToString:@"fermer"] ? T(@"fermer") : T(@"prévenir"),
                                                 taille(N(l[@"ram_max_mo"], 0))]];
     return [b componentsJoinedByString:@" · "];
 }
@@ -3221,22 +3232,22 @@ static NSString *(^const fPct)(double) = ^NSString *(double v) { return [NSStrin
             [NSColor.systemGrayColor setFill];
             [[NSBezierPath bezierPathWithRoundedRect:r xRadius:10 yRadius:10] fill];
         }
-        ecrire([@"Limiter " stringByAppendingString:joliNom(nom)], NSMakePoint(60, 6), [NSFont systemFontOfSize:20 weight:NSFontWeightBold], nil);
+        ecrire([NSString stringWithFormat:T(@"Limiter %@"), joliNom(nom)], NSMakePoint(60, 6), [NSFont systemFontOfSize:20 weight:NSFontWeightBold], nil);
         ecrireBloc(usage.length ? usage : @"", NSMakeRect(60, 34, b.size.width - 60, 34), [NSFont systemFontOfSize:12], C_TEXTE2);
     };
     [els addObject:elVue(tete, 72)];
 
-    [els addObject:elEntete(@"Processeur")];
-    [els addObject:[self interrupteur:@"Priorité basse"
-                                 sous:@"Processeur, disque et réseau seulement quand ils sont libres"
+    [els addObject:elEntete(T(@"Processeur"))];
+    [els addObject:[self interrupteur:T(@"Priorité basse")
+                                 sous:T(@"Processeur, disque et réseau seulement quand ils sont libres")
                                 actif:[lim[@"priorite_basse"] boolValue] change:^(BOOL on) { lim[@"priorite_basse"] = @(on); }]];
     BOOL plafond = N(lim[@"cpu_max"], 0) > 0;
-    [els addObject:[self interrupteur:@"Plafonner le processeur" sous:nil actif:plafond change:^(BOOL on) {
+    [els addObject:[self interrupteur:T(@"Plafonner le processeur") sous:nil actif:plafond change:^(BOOL on) {
         lim[@"cpu_max"] = @(on ? 50 : 0);
         [f rafraichirFeuille];
     }]];
     if (plafond) {
-        Element *e = elRang(@"Au maximum", nil);
+        Element *e = elRang(T(@"Au maximum"), nil);
         e.valeur = pourcent(N(lim[@"cpu_max"], 50));
         e.controle = [[PasAPas alloc] initAvec:^(int sens) {
             lim[@"cpu_max"] = @(MIN(100 * ncpu, MAX(10, N(lim[@"cpu_max"], 50) + sens * 10)));
@@ -3244,28 +3255,28 @@ static NSString *(^const fPct)(double) = ^NSString *(double v) { return [NSStrin
         }];
         [els addObject:e];
     }
-    NSString *pied = [NSString stringWithFormat:@"100 %% = un cœur entier (votre Mac en a %d). Pour tenir la limite, Gardien gèle l'app par "
-                                                @"petites tranches : une vidéo ou un appel peut saccader.", ncpu];
+    NSString *pied = [NSString stringWithFormat:T(@"100 %% = un cœur entier (votre Mac en a %d). Pour tenir la limite, Gardien gèle l'app par "
+                                                  @"petites tranches : une vidéo ou un appel peut saccader."), ncpu];
     if (correspondA(nom, nom, A(valeurA([self cfg], @[@"sans_gel"]))))
-        pied = [pied stringByAppendingString:@" Elle est dans « Jamais gelées » : votre limite passe quand même avant."];
+        pied = [pied stringByAppendingString:T(@" Elle est dans « Jamais gelées » : votre limite passe quand même avant.")];
     [els addObject:elPied(pied)];
 
-    [els addObject:elEntete(@"Mémoire")];
+    [els addObject:elEntete(T(@"Mémoire"))];
     BOOL memoire = N(lim[@"ram_max_mo"], 0) > 0;
-    [els addObject:[self interrupteur:@"Surveiller la mémoire" sous:nil actif:memoire change:^(BOOL on) {
+    [els addObject:[self interrupteur:T(@"Surveiller la mémoire") sous:nil actif:memoire change:^(BOOL on) {
         lim[@"ram_max_mo"] = @(on ? 4096 : 0);
         [f rafraichirFeuille];
     }]];
     if (memoire) {
-        Element *e = elRang(@"Au-delà de", nil);
-        e.valeur = [NSString stringWithFormat:@"%@ Go", fr(N(lim[@"ram_max_mo"], 4096) / 1024, 1)];
+        Element *e = elRang(T(@"Au-delà de"), nil);
+        e.valeur = [NSString stringWithFormat:T(@"%@ Go"), decimales(N(lim[@"ram_max_mo"], 4096) / 1024, 1)];
         e.controle = [[PasAPas alloc] initAvec:^(int sens) {
             lim[@"ram_max_mo"] = @(MIN(65536, MAX(512, N(lim[@"ram_max_mo"], 4096) + sens * 512)));
             [f rafraichirFeuille];
         }];
         [els addObject:e];
-        Element *a = elRang(@"Alors", nil);
-        NSSegmentedControl *seg = [NSSegmentedControl segmentedControlWithLabels:@[@"Me prévenir", @"La fermer"]
+        Element *a = elRang(T(@"Alors"), nil);
+        NSSegmentedControl *seg = [NSSegmentedControl segmentedControlWithLabels:@[T(@"Me prévenir"), T(@"La fermer")]
                                                                     trackingMode:NSSegmentSwitchTrackingSelectOne target:nil action:nil];
         seg.selectedSegment = [S(lim[@"ram_action"]) isEqualToString:@"fermer"] ? 1 : 0;
         ActionMenu *porteur = [ActionMenu new];
@@ -3278,13 +3289,13 @@ static NSString *(^const fPct)(double) = ^NSString *(double v) { return [NSStrin
         a.controle = seg;
         [els addObject:a];
     }
-    [els addObject:elPied(@"macOS ne permet pas de plafonner la mémoire d'une app : Gardien vous prévient dans le menu de l'icône, "
-                          @"ou la ferme proprement (elle peut proposer d'enregistrer).")];
+    [els addObject:elPied(T(@"macOS ne permet pas de plafonner la mémoire d'une app : Gardien vous prévient dans le menu de l'icône, "
+                            @"ou la ferme proprement (elle peut proposer d'enregistrer)."))];
 
     NSStackView *boutons = [NSStackView new];
     boutons.orientation = NSUserInterfaceLayoutOrientationHorizontal;
     if ([ctx[@"existante"] boolValue]) {
-        Capsule *ret = [Capsule avec:@"Retirer les limites" teinte:NSColor.systemRedColor clic:^{
+        Capsule *ret = [Capsule avec:T(@"Retirer les limites") teinte:NSColor.systemRedColor clic:^{
             [f enregistrerLimite:lim retirer:YES];
             [f fermerFeuille];
         }];
@@ -3292,8 +3303,8 @@ static NSString *(^const fPct)(double) = ^NSString *(double v) { return [NSStrin
         [ret.heightAnchor constraintEqualToConstant:24].active = YES;
         [boutons addView:ret inGravity:NSStackViewGravityLeading];
     }
-    [boutons addView:[self bouton:@"Annuler" touche:@"\033" bloc:^{ [f fermerFeuille]; }] inGravity:NSStackViewGravityTrailing];
-    [boutons addView:[self bouton:@"Appliquer" touche:@"\r" bloc:^{
+    [boutons addView:[self bouton:T(@"Annuler") touche:@"\033" bloc:^{ [f fermerFeuille]; }] inGravity:NSStackViewGravityTrailing];
+    [boutons addView:[self bouton:T(@"Appliquer") touche:@"\r" bloc:^{
         [f enregistrerLimite:lim retirer:NO];
         [f fermerFeuille];
     }] inGravity:NSStackViewGravityTrailing];
@@ -3360,7 +3371,7 @@ static NSString *(^const fPct)(double) = ^NSString *(double v) { return [NSStrin
         NSString *n = a.bundleURL.lastPathComponent.stringByDeletingPathExtension ?: a.localizedName;
         if (n.length) ouvertes[n] = a.localizedName.length ? a.localizedName : n;
     }
-    NSMenuItem *sous = [[NSMenuItem alloc] initWithTitle:@"Une app ouverte en ce moment" action:nil keyEquivalent:@""];
+    NSMenuItem *sous = [[NSMenuItem alloc] initWithTitle:T(@"Une app ouverte en ce moment") action:nil keyEquivalent:@""];
     sous.image = symbole(@"macwindow", nil, 13, NSFontWeightRegular);
     NSMenu *sm = [NSMenu new];
     __weak Gestionnaire *f = self;
@@ -3373,27 +3384,27 @@ static NSString *(^const fPct)(double) = ^NSString *(double v) { return [NSStrin
     }
     sous.submenu = sm;
     [m addItem:sous];
-    [m addItem:itemMenu(@"Choisir une app dans Applications…", @"folder", ^{
+    [m addItem:itemMenu(T(@"Choisir une app dans Applications…"), @"folder", ^{
         NSOpenPanel *p = [NSOpenPanel openPanel];
         p.directoryURL = [NSURL fileURLWithPath:@"/Applications"];
         p.allowedContentTypes = @[UTTypeApplicationBundle];
         p.allowsMultipleSelection = YES;
-        p.prompt = @"Ajouter";
-        p.message = [NSString stringWithFormat:@"Choisissez les apps à ajouter à « %@ »", titreListe];
+        p.prompt = T(@"Ajouter");
+        p.message = [NSString stringWithFormat:T(@"Choisissez les apps à ajouter à « %@ »"), titreListe];
         [p beginSheetModalForWindow:f.fenetre completionHandler:^(NSModalResponse r) {
             if (r != NSModalResponseOK) return;
             for (NSURL *u in p.URLs) [f ajouter:u.lastPathComponent.stringByDeletingPathExtension liste:chemin];
         }];
     })];
     [m addItem:NSMenuItem.separatorItem];
-    [m addItem:itemMenu(@"Taper un nom (accepte *)…", @"character.cursor.ibeam", ^{
+    [m addItem:itemMenu(T(@"Taper un nom (accepte *)…"), @"character.cursor.ibeam", ^{
         NSAlert *a = [NSAlert new];
-        a.messageText = [NSString stringWithFormat:@"Ajouter à « %@ »", titreListe];
-        a.informativeText = @"Nom du programme ou de l'application. * remplace n'importe quels caractères (ex. Google*Update*).";
+        a.messageText = [NSString stringWithFormat:T(@"Ajouter à « %@ »"), titreListe];
+        a.informativeText = T(@"Nom du programme ou de l'application. * remplace n'importe quels caractères (ex. Google*Update*).");
         NSTextField *champ = [[NSTextField alloc] initWithFrame:NSMakeRect(0, 0, 260, 24)];
         a.accessoryView = champ;
-        [a addButtonWithTitle:@"Ajouter"];
-        [a addButtonWithTitle:@"Annuler"];
+        [a addButtonWithTitle:T(@"Ajouter")];
+        [a addButtonWithTitle:T(@"Annuler")];
         a.window.initialFirstResponder = champ;
         [a beginSheetModalForWindow:f.fenetre completionHandler:^(NSModalResponse r) {
             if (r == NSAlertFirstButtonReturn) [f ajouter:champ.stringValue liste:chemin];
@@ -3412,25 +3423,25 @@ static NSString *(^const fPct)(double) = ^NSString *(double v) { return [NSStrin
         NSImage *ic = [self iconeParNom:n];
         if (ic) e.icone = ic;
         else { e.symbole = [n containsString:@"*"] ? @"asterisk" : @"app.dashed"; e.couleurSymbole = NSColor.systemGrayColor; }
-        e.actions = ^NSArray *{ return @[actionGlisse(@"Retirer", NSColor.systemRedColor, YES, ^{ [f retirer:n liste:chemin]; })]; };
-        e.menu = ^(NSMenu *m) { [m addItem:itemMenu(@"Retirer de la liste", @"minus.circle", ^{ [f retirer:n liste:chemin]; })]; };
+        e.actions = ^NSArray *{ return @[actionGlisse(T(@"Retirer"), NSColor.systemRedColor, YES, ^{ [f retirer:n liste:chemin]; })]; };
+        e.menu = ^(NSMenu *m) { [m addItem:itemMenu(T(@"Retirer de la liste"), @"minus.circle", ^{ [f retirer:n liste:chemin]; })]; };
         [els addObject:e];
     }
-    Element *aj = elRang(@"Ajouter une app…", nil);
+    Element *aj = elRang(T(@"Ajouter une app…"), nil);
     aj.couleurTitre = NSColor.systemBlueColor;
     aj.symbole = @"plus";
     aj.couleurSymbole = NSColor.systemGreenColor;
     aj.rond = YES;
     NSString *t = titre;
-    aj.clic = ^{ [f menuAjouter:chemin titre:[t componentsSeparatedByString:@" :"].firstObject]; };
+    aj.clic = ^{ [f menuAjouter:chemin titre:avantDeuxPoints(t)]; };          // « Protégées », « Protected »
     [els addObject:aj];
     if (pied) [els addObject:elPied(pied)];
 }
 
 - (NSArray<Element *> *)pageApplications {
-    NSMutableArray *els = [NSMutableArray arrayWithObject:elTitre(@"Applications", @"Ce que Gardien doit limiter, protéger, fermer, ou ne jamais geler")];
+    NSMutableArray *els = [NSMutableArray arrayWithObject:elTitre(T(@"Applications"), T(@"Ce que Gardien doit limiter, protéger, fermer, ou ne jamais geler"))];
     __weak Gestionnaire *f = self;
-    [els addObject:elEntete(@"Limitées : ressources plafonnées par vous")];
+    [els addObject:elEntete(T(@"Limitées : ressources plafonnées par vous"))];
     for (id l in A(valeurA([self cfg], @[@"limites"]))) {
         if (!D(l)) continue;
         NSString *nom = S(l[@"nom"]);
@@ -3439,29 +3450,30 @@ static NSString *(^const fPct)(double) = ^NSString *(double v) { return [NSStrin
         NSImage *ic = [self iconeParNom:nom];
         if (ic) e.icone = ic; else { e.symbole = @"app.dashed"; e.couleurSymbole = NSColor.systemGrayColor; }
         e.chevron = YES;
-        e.clic = ^{ [f ouvrirLimite:nom icone:ic usage:@"Limites actuelles"]; };
-        e.actions = ^NSArray *{ return @[actionGlisse(@"Retirer", NSColor.systemRedColor, YES, ^{ [f enregistrerLimite:l retirer:YES]; })]; };
+        e.clic = ^{ [f ouvrirLimite:nom icone:ic usage:T(@"Limites actuelles")]; };
+        e.actions = ^NSArray *{ return @[actionGlisse(T(@"Retirer"), NSColor.systemRedColor, YES, ^{ [f enregistrerLimite:l retirer:YES]; })]; };
         e.menu = ^(NSMenu *m) {
-            [m addItem:itemMenu(@"Modifier…", @"slider.horizontal.3", ^{ [f ouvrirLimite:nom icone:ic usage:@"Limites actuelles"]; })];
-            [m addItem:itemMenu(@"Retirer les limites", @"minus.circle", ^{ [f enregistrerLimite:l retirer:YES]; })];
+            [m addItem:itemMenu(T(@"Modifier…"), @"slider.horizontal.3", ^{ [f ouvrirLimite:nom icone:ic usage:T(@"Limites actuelles")]; })];
+            [m addItem:itemMenu(T(@"Retirer les limites"), @"minus.circle", ^{ [f enregistrerLimite:l retirer:YES]; })];
         };
         [els addObject:e];
     }
-    Element *lim = elRang(@"Limiter une app…", nil);
+    Element *lim = elRang(T(@"Limiter une app…"), nil);
     lim.couleurTitre = NSColor.systemBlueColor;
     lim.symbole = @"plus";
     lim.couleurSymbole = NSColor.systemGreenColor;
     lim.rond = YES;
     lim.clic = ^{ [f menuAppsOuvertes:^(NSString *nom, NSString *chemin) { [f ouvrirLimite:nom icone:[f iconeApp:chemin] usage:nil]; }]; };
     [els addObject:lim];
-    [els addObject:elPied(@"Les limites s'appliquent dès que l'app tourne, et à chaque relance. Elles passent avant les protégées et "
-                          @"s'arrêtent pendant les pauses de Gardien.")];
-    [self ajouterListe:els titre:@"Protégées : Gardien n'y touche jamais" chemin:@[@"proteges"] pied:nil];
-    [self ajouterListe:els titre:@"Inutiles : fermées par Gardien" chemin:@[@"inutiles", @"liste"] pied:nil];
+    [els addObject:elPied(T(@"Les limites s'appliquent dès que l'app tourne, et à chaque relance. Elles passent avant les protégées et "
+                            @"s'arrêtent pendant les pauses de Gardien."))];
+    [self ajouterListe:els titre:T(@"Protégées : Gardien n'y touche jamais") chemin:@[@"proteges"] pied:nil];
+    [self ajouterListe:els titre:T(@"Inutiles : fermées par Gardien") chemin:@[@"inutiles", @"liste"] pied:nil];
     // quand fermer les inutiles
-    Element *quand = elRang(@"Fermer les inutiles", nil);
+    Element *quand = elRang(T(@"Fermer les inutiles"), nil);
     NSPopUpButton *pop = [NSPopUpButton new];
-    NSArray *choix = @[@[@"seulement si elles consomment", @"si_gourmand"], @[@"dès qu'elles apparaissent", @"toujours"], @[@"jamais", @"jamais"]];
+    NSArray *choix = @[@[T(@"seulement si elles consomment"), @"si_gourmand"], @[T(@"dès qu'elles apparaissent"), @"toujours"],
+                       @[T(@"jamais"), @"jamais"]];
     NSString *actuel = S(valeurA([self cfg], @[@"inutiles", @"quand_terminer"]));
     for (NSArray *c in choix) {
         [pop addItemWithTitle:c[0]];
@@ -3474,15 +3486,23 @@ static NSString *(^const fPct)(double) = ^NSString *(double v) { return [NSStrin
     quand.controle = pop;
     [els addObject:elEspace(12)];
     [els addObject:quand];
-    [els addObject:[self reglage:@"« Consommer » : plus de" chemin:@[@"inutiles", @"cpu_pct"] pas:5 min:1 max:800 facteur:1
-                          format:^NSString *(double v) { return [NSString stringWithFormat:@"%ld %% CPU", lround(v)]; }]];
-    [els addObject:[self reglage:@"ou plus de" chemin:@[@"inutiles", @"ram_mo"] pas:50 min:10 max:65536 facteur:1
+    [els addObject:[self reglage:T(@"« Consommer » : plus de") chemin:@[@"inutiles", @"cpu_pct"] pas:5 min:1 max:800 facteur:1
+                          format:^NSString *(double v) { return [NSString stringWithFormat:T(@"%ld %% CPU"), lround(v)]; }]];
+    [els addObject:[self reglage:T(@"ou plus de") chemin:@[@"inutiles", @"ram_mo"] pas:50 min:10 max:65536 facteur:1
                           format:^NSString *(double v) { return taille(v); }]];
-    [els addObject:elPied(@"L'un ou l'autre suffit. Les inutiles sont aussi fermées quand la mémoire est saturée.")];
-    [self ajouterListe:els titre:@"Jamais gelées : visio, musique, navigateurs" chemin:@[@"sans_gel"]
-                  pied:@"Elles peuvent être ralenties, mais jamais gelées : un appel ou une musique ne doit pas saccader. "
-                       @"Glissez une ligne vers la gauche pour la retirer."];
+    [els addObject:elPied(T(@"L'un ou l'autre suffit. Les inutiles sont aussi fermées quand la mémoire est saturée."))];
+    [self ajouterListe:els titre:T(@"Jamais gelées : visio, musique, navigateurs") chemin:@[@"sans_gel"]
+                  pied:T(@"Elles peuvent être ralenties, mais jamais gelées : un appel ou une musique ne doit pas saccader. "
+                         @"Glissez une ligne vers la gauche pour la retirer.")];
     return els;
+}
+
+/// « gardien langue fr|en » écrit le choix dans config.json ; l'icône refait alors cette fenêtre dans la nouvelle langue.
+- (void)choisirLangue:(NSPopUpButton *)p {
+    NSString *l = p.selectedItem.representedObject;
+    if (!l || [l isEqualToString:langueGardien()]) return;
+    Barre *b = self.barre;
+    [self appliquerPuis:^{ [b lancerGardien:@[@"langue", l] ensuite:^{ [b verifierLangue]; }]; }];
 }
 
 - (void)quandTerminer:(NSPopUpButton *)p {
@@ -3494,54 +3514,68 @@ static NSString *(^const fPct)(double) = ^NSString *(double v) { return [NSStrin
 
 - (NSArray<Element *> *)pageGeneral {
     __weak Gestionnaire *f = self;
-    NSMutableArray *els = [NSMutableArray arrayWithObject:elTitre(@"Général", @"Démarrage, affichage et fichiers")];
+    NSMutableArray *els = [NSMutableArray arrayWithObject:elTitre(T(@"Général"), T(@"Démarrage, affichage et fichiers"))];
     [els addObject:elEspace(10)];
-    [els addObject:[self interrupteur:@"Surveiller le Mac automatiquement" sous:@"Gardien démarre avec le Mac"
+    // langue de Gardien (fenêtre, menu, notifications, commande gardien) : appliquée tout de suite
+    Element *langue = elRang(T(@"Langue"), nil);
+    NSPopUpButton *popLangue = [NSPopUpButton new];
+    for (NSArray *l in @[@[@"Français", @"fr"], @[@"English", @"en"]]) {     // chaque langue écrite dans sa langue
+        [popLangue addItemWithTitle:l[0]];
+        popLangue.lastItem.representedObject = l[1];
+        if ([l[1] isEqualToString:langueGardien()]) [popLangue selectItem:popLangue.lastItem];
+    }
+    popLangue.target = self;
+    popLangue.action = @selector(choisirLangue:);
+    [popLangue sizeToFit];
+    langue.controle = popLangue;
+    [els addObject:langue];
+    [els addObject:elEspace(14)];
+    [els addObject:[self interrupteur:T(@"Surveiller le Mac automatiquement") sous:T(@"Gardien démarre avec le Mac")
                                 actif:[self.reglages[@"service_actif"] boolValue] change:^(BOOL on) {
         f.reglages[@"service_actif"] = @(on);
         if (on) { [f.barre lancerGardien:@[@"service", @"activer"] ensuite:nil]; return; }
-        [f confirmer:@"Arrêter la surveillance automatique ?"
-              detail:@"Gardien ne freinera et ne fermera plus rien, et ne démarrera plus avec le Mac."
-              bouton:@"Arrêter" alors:^{ [f.barre lancerGardien:@[@"service", @"desactiver"] ensuite:nil]; }];
+        [f confirmer:T(@"Arrêter la surveillance automatique ?")
+              detail:T(@"Gardien ne freinera et ne fermera plus rien, et ne démarrera plus avec le Mac.")
+              bouton:T(@"Arrêter") alors:^{ [f.barre lancerGardien:@[@"service", @"desactiver"] ensuite:nil]; }];
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{ [f relireReglagesPuis:^{ [f reconstruire]; }]; });
     }]];
-    [els addObject:[self interrupteur:@"Icône dans la barre des menus" sous:nil
+    [els addObject:[self interrupteur:T(@"Icône dans la barre des menus") sous:nil
                                 actif:[self.reglages[@"barre_active"] boolValue] change:^(BOOL on) {
         if (on) return;
-        [f confirmer:@"Retirer l'icône de la barre des menus ?"
-              detail:@"Cette fenêtre se fermera aussi. Pour retrouver l'icône, ouvrez Gardien depuis le dossier Applications."
-              bouton:@"Retirer" alors:^{ [f appliquer]; [f.barre lancerGardien:@[@"barre", @"desactiver"] ensuite:nil]; }];
+        [f confirmer:T(@"Retirer l'icône de la barre des menus ?")
+              detail:T(@"Cette fenêtre se fermera aussi. Pour retrouver l'icône, ouvrez Gardien depuis le dossier Applications.")
+              bouton:T(@"Retirer") alors:^{ [f appliquer]; [f.barre lancerGardien:@[@"barre", @"desactiver"] ensuite:nil]; }];
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{ [f reconstruire]; });
     }]];
-    [els addObject:[self interrupteur:@"Température dans la barre des menus" sous:@"Toujours visible dans le menu"
+    [els addObject:[self interrupteur:T(@"Température dans la barre des menus") sous:T(@"Toujours visible dans le menu")
                                 actif:[valeurA([self cfg], @[@"barre", @"temperature_dans_la_barre"]) boolValue] change:^(BOOL on) {
         [f modifier:@[@"barre", @"temperature_dans_la_barre"] valeur:@(on)];
     }]];
-    [els addObject:[self reglage:@"Mesurer toutes les" chemin:@[@"intervalle_s"] pas:1 min:2 max:60 facteur:1
+    [els addObject:[self reglage:T(@"Mesurer toutes les") chemin:@[@"intervalle_s"] pas:1 min:2 max:60 facteur:1
                           format:^NSString *(double v) { return [NSString stringWithFormat:@"%ld s", lround(v)]; }]];
-    [els addObject:elPied(@"Plus souvent : plus réactif, mais Gardien consomme un peu plus.")];
+    [els addObject:elPied(T(@"Plus souvent : plus réactif, mais Gardien consomme un peu plus."))];
     [els addObject:elEspace(14)];
-    Element *fichier = elRang(@"Fichier de réglages", @"Pour les experts");
+    Element *fichier = elRang(T(@"Fichier de réglages"), T(@"Pour les experts"));
     fichier.chevron = YES;
     fichier.clic = ^{ ouvrirAvec(@"TextEdit", F_CONFIG); };
     [els addObject:fichier];
-    Element *brut = elRang(@"Journal brut", @"Toutes les actions, en texte");
+    Element *brut = elRang(T(@"Journal brut"), T(@"Toutes les actions, en texte"));
     brut.chevron = YES;
     brut.clic = ^{ ouvrirAvec(@"Console", F_JOURNAL); };
     [els addObject:brut];
     [els addObject:elEspace(14)];
-    Element *origine = elRang(@"Revenir aux réglages d'origine", nil);
+    Element *origine = elRang(T(@"Revenir aux réglages d'origine"), nil);
     origine.couleurTitre = NSColor.systemRedColor;
     origine.clic = ^{
-        [f confirmer:@"Revenir aux réglages d'origine ?"
-              detail:@"Tous les seuils et les trois listes reprennent leurs valeurs de départ. Vos réglages actuels sont gardés dans config.json.ancien."
-              bouton:@"Revenir aux réglages d'origine" alors:^{
+        [f confirmer:T(@"Revenir aux réglages d'origine ?")
+              detail:T(@"Tous les seuils et les trois listes reprennent leurs valeurs de départ. Vos réglages actuels sont gardés dans config.json.ancien.")
+              bouton:T(@"Revenir aux réglages d'origine") alors:^{
                   [f.enAttente removeAllObjects];
                   [f.barre lancerGardien:@[@"reglages", @"origine"] ensuite:^{ [f relireReglagesPuis:^{ [f reconstruire]; }]; }];
               }];
     };
     [els addObject:origine];
-    [els addObject:elPied(@"Efface aussi vos listes d'applications. Une copie des réglages actuels est gardée.")];
+    [els addObject:elPied(T(@"Efface aussi vos listes d'applications. Une copie des réglages actuels est gardée."))];
     [els addObjectsFromArray:[self sectionAPropos]];
     return els;
 }
@@ -3549,19 +3583,19 @@ static NSString *(^const fPct)(double) = ^NSString *(double v) { return [NSStrin
 /// Version, droits d'auteur, signature itsj2D et intégrité des éléments installés.
 - (NSArray<Element *> *)sectionAPropos {
     NSMutableArray *els = [NSMutableArray array];
-    [els addObject:elEntete(@"À propos")];
+    [els addObject:elEntete(T(@"À propos"))];
     Element *v = elRang([NSString stringWithFormat:@"Gardien %@", NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] ?: @""],
-                        COPYRIGHT_GARDIEN);
+                        copyrightGardien());
     v.symbole = @"gauge.with.dots.needle.67percent"; v.couleurSymbole = NSColor.systemBlueColor; v.rond = YES;
     [els addObject:v];
 
     void (^ajouter)(NSString *, NSDictionary *) = ^(NSString *quoi, NSDictionary *s) {
         Authenticite a = (Authenticite)[s[@"etat"] integerValue];
-        Element *e = elRang([NSString stringWithFormat:@"%@ : %@", quoi, texteSignature(s)],
+        Element *e = elRang([NSString stringWithFormat:T(@"%@ : %@"), quoi, texteSignature(s)],
                             [s[@"certificat"] length] == 95
-                                ? [NSString stringWithFormat:@"Certificat SHA-256 %@ … %@", [s[@"certificat"] substringToIndex:11],
+                                ? [NSString stringWithFormat:T(@"Certificat SHA-256 %@ … %@"), [s[@"certificat"] substringToIndex:11],
                                    [s[@"certificat"] substringFromIndex:84]]
-                                : @"Pas de certificat");
+                                : T(@"Pas de certificat"));
         e.symbole = a == AuthOfficielle ? @"checkmark.seal.fill" : a == AuthModifiee ? @"exclamationmark.triangle.fill" : @"seal";
         e.couleurSymbole = a == AuthOfficielle ? NSColor.systemGreenColor : a == AuthModifiee ? NSColor.systemRedColor : NSColor.systemOrangeColor;
         e.rond = YES;
@@ -3569,25 +3603,28 @@ static NSString *(^const fPct)(double) = ^NSString *(double v) { return [NSStrin
     };
     ajouter(@"App", signatureApp());
     if ([NSFileManager.defaultManager fileExistsAtPath:AIDE_VENTILOS_INSTALLEE])
-        ajouter(@"Programme d'aide", signatureDe([NSURL fileURLWithPath:AIDE_VENTILOS_INSTALLEE]));
+        ajouter(T(@"Programme d'aide"), signatureDe([NSURL fileURLWithPath:AIDE_VENTILOS_INSTALLEE]));
 
     NSNumber *py = gardienPyConforme(DOSSIER);
-    Element *g = elRang(!py ? @"Script de surveillance : empreinte inconnue"
-                            : py.boolValue ? @"Script de surveillance : conforme" : @"Script de surveillance : modifié",
-                        !py ? @"Cette app a été construite sans empreinte"
-                            : py.boolValue ? @"gardien.py correspond à l'empreinte SHA-256 enregistrée dans l'app"
-                                           : @"gardien.py ne correspond plus à l'empreinte SHA-256 de cette version");
+    Element *g = elRang(!py ? T(@"Script de surveillance : empreinte inconnue")
+                            : py.boolValue ? T(@"Script de surveillance : conforme") : T(@"Script de surveillance : modifié"),
+                        !py ? T(@"Cette app a été construite sans empreinte")
+                            : py.boolValue ? T(@"gardien.py correspond à l'empreinte SHA-256 enregistrée dans l'app")
+                                           : T(@"gardien.py ne correspond plus à l'empreinte SHA-256 de cette version"));
     g.symbole = !py ? @"questionmark" : py.boolValue ? @"checkmark.shield.fill" : @"exclamationmark.shield.fill";
     g.couleurSymbole = !py ? NSColor.systemGrayColor : py.boolValue ? NSColor.systemGreenColor : NSColor.systemRedColor;
     g.rond = YES;
     [els addObject:g];
 
-    Element *l = elRang(@"Licence", @"Conditions d'utilisation de Gardien");
+    Element *l = elRang(T(@"Licence"), T(@"Conditions d'utilisation de Gardien"));
     l.chevron = YES;
-    l.clic = ^{ ouvrirAvec(@"TextEdit", [NSBundle.mainBundle pathForResource:@"LICENSE" ofType:@"txt"]); };
+    l.clic = ^{       // la traduction anglaise (LICENSE.en.txt), sinon le texte français, qui fait foi
+        NSString *en = enAnglais() ? [NSBundle.mainBundle pathForResource:@"LICENSE.en" ofType:@"txt"] : nil;
+        ouvrirAvec(@"TextEdit", en ?: [NSBundle.mainBundle pathForResource:@"LICENSE" ofType:@"txt"]);
+    };
     [els addObject:l];
-    [els addObject:elPied(@"Les versions officielles sont signées par itsj2D. Une signature invalide veut dire que l'app a "
-                          @"été modifiée après sa publication : réinstallez-la depuis le paquet officiel.")];
+    [els addObject:elPied(T(@"Les versions officielles sont signées par itsj2D. Une signature invalide veut dire que l'app a "
+                            @"été modifiée après sa publication : réinstallez-la depuis le paquet officiel."))];
     return els;
 }
 
@@ -3696,7 +3733,8 @@ static NSEvent *souris(NSEventType type, NSPoint p, NSWindow *w) {
     g.limiteEnCours = [@{@"nom": top.nom ?: @"Opera", @"priorite_basse": @YES, @"cpu_max": @50, @"ram_max_mo": @4096,
                          @"ram_action": @"prevenir"} mutableCopy];
     g.contexteFeuille = @{@"nom": top.nom ?: @"Opera", @"icone": [g iconeApp:top.cheminApp] ?: (id)NSNull.null,
-                          @"usage": @"25 processus · 30 % de processeur · 6,1 Go de mémoire en ce moment", @"existante": @YES};
+                          @"usage": [NSString stringWithFormat:TN(25, @"%@ processus · %@ de processeur · %@ de mémoire en ce moment", nil),
+                                     milliers(25), pourcent(30), taille(6246)], @"existante": @YES};
     NSWindow *w = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 560, 620) styleMask:NSWindowStyleMaskTitled
                                                 backing:NSBackingStoreBuffered defer:NO];
     w.appearance = [NSAppearance appearanceNamed:NSAppearanceNameDarkAqua];

@@ -8,6 +8,9 @@
 @interface Gestionnaire : NSObject <NSWindowDelegate>
 /// `reglages` : résultat de « gardien reglages lire ».
 - (instancetype)initAvecBarre:(Barre *)barre reglages:(NSDictionary *)reglages;
+/// La fenêtre (nil tant qu'elle n'a pas été montrée) et la page affichée (proc, perf…).
+@property(nonatomic, strong, readonly) NSWindow *fenetre;
+@property(nonatomic, copy, readonly) NSString *page;
 /// Pages : proc, perf, ports, jour, r-cpu, r-ram, r-fan, r-apps, r-gen.
 - (void)montrerPage:(NSString *)page;
 /// Dessine chaque page en PNG dans `dossier` (vérification sans écran).

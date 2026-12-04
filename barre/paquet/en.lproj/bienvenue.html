@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+  body { font: 13px -apple-system, "Helvetica Neue", sans-serif; line-height: 1.5; }
+  h2 { font-size: 16px; margin: 0 0 6px; }
+  h3 { font-size: 13px; margin: 14px 0 4px; }
+  code { background: rgba(127,127,127,.15); padding: 1px 5px; border-radius: 4px; }
+  li { margin: 2px 0; }
+</style></head>
+<body>
+<h2>Gardien by itsj2D</h2>
+<p>Gardien keeps an eye on your Mac’s CPU, memory, storage and temperature. It slows down programs that use too
+much CPU and offers to quit the ones that fill up memory. Everything happens from its icon at the top of the
+screen, next to Wi-Fi.</p>
+
+<h3>Before you install</h3>
+<ul>
+  <li>You need <b>macOS 14 Sonoma</b> or later, on an Intel or Apple silicon Mac.</li>
+  <li>You need Apple’s <b>Command Line Tools</b>. If they’re missing, the installation stops: open Terminal,
+      type <code>xcode-select --install</code>, accept, then open this package again.</li>
+</ul>
+
+<h3>What the installation does</h3>
+<ul>
+  <li>It lets you choose <b>Gardien’s language</b>, English or French, at the “Installation Type” step.
+      Your other settings are kept. You can change the language at any time later in Settings &gt; General.</li>
+  <li>It installs the <b>Gardien</b> app in Applications. Its settings and log go in the hidden
+      <code>~/.gardien</code> folder of the logged-in user.</li>
+  <li>It starts monitoring and the menu bar icon. They come back every time you log in.</li>
+  <li>It creates a <b>Gardien-diagnostic.txt</b> file on the Desktop: please send it to the person who gave
+      you Gardien. It only contains sensor readings, nothing personal.</li>
+</ul>
+
+<h3>Fans</h3>
+<ul>
+  <li>If your Mac has fans, their speed can be adjusted from Gardien (your administrator password is asked
+      for once). Without fans (MacBook Air), this feature doesn’t appear.</li>
+  <li>On Apple silicon Macs, the temperature reading and fan control are still experimental: the diagnostic
+      file helps us check them.</li>
+</ul>
+
+<h3>Authenticity</h3>
+<ul>
+  <li>The app is signed by <b>itsj2D</b>. In Gardien: Settings &gt; General &gt; About, or the icon’s menu
+      &gt; About Gardien. An invalid signature means the app has been modified.</li>
+  <li>To check this package before installing it, in Terminal, in the package’s folder:
+      <code>shasum -a 256 -c Gardien-*.pkg.sha256</code> must answer <b>OK</b>.</li>
+  <li>The package isn’t notarized by Apple. If macOS refuses to open it: System Settings &gt;
+      Privacy &amp; Security &gt; “Open Anyway”.</li>
+</ul>
+<p style="color:gray;font-size:11px;margin-top:18px">© 2026 itsj2D. All rights reserved.</p>
+</body></html>

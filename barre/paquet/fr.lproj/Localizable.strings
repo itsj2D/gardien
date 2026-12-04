@@ -1,0 +1,10 @@
+/* © 2026 itsj2D. Tous droits réservés.
+   Textes de l'installeur de Gardien, en français (UTF-8 ici, converti en UTF-16 par barre/paquet.sh).
+   LANGUE : la langue de Gardien cochée d'avance, celle dans laquelle l'installeur s'affiche. */
+"LANGUE" = "fr";
+"TITRE" = "Gardien @VERSION@, par itsj2D";
+"GARDIEN_DESCRIPTION" = "L'app Gardien, la surveillance et son icône dans la barre des menus.";
+"LANGUE_TITRE" = "Langue de Gardien";
+"LANGUE_DESCRIPTION" = "Cochez la langue de l'app, de son menu, de ses notifications et de la commande gardien. Vos autres réglages sont conservés. Elle se change ensuite dans Paramètres > Général.";
+"FR_DESCRIPTION" = "Gardien en français.";
+"EN_DESCRIPTION" = "Gardien en anglais.";

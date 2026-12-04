@@ -26,9 +26,12 @@
 /// Notifications de gardien.py (notifications.jsonl), affichées au nom de l'app, donc avec son logo.
 @property(nonatomic) double derniereNotification;
 @property(nonatomic) BOOL notificationsImpossibles;     // pas d'autorisation possible : repli sur AppleScript
+@property(nonatomic) BOOL langueAChanger;               // config.json a changé de langue : à appliquer dès que possible
+/// Relit la langue de config.json et, si elle a changé, refait l'icône et la fenêtre dans la nouvelle langue.
+- (void)verifierLangue;
 - (void)lancerGardien:(NSArray<NSString *> *)arguments ensuite:(void (^)(void))ensuite;
 - (void)ouvrirGestionnaire:(NSString *)page;
-- (void)fermerGestionnaire;
+- (void)fermerGestionnaire:(Gestionnaire *)g;
 // utilisés aussi par l'aperçu
 - (BOOL)lire:(BOOL)force;
 - (BOOL)calculerPerime;

@@ -19,6 +19,7 @@ gourmands et termine ceux que vous avez déclarés inutiles.
   gardien inutile NOM    ajoute NOM aux inutiles (et le retire des protégés)
   gardien reglages       lire | ecrire JSON | origine  (utilisé par la fenêtre de réglages)
   gardien ventilateurs   état ; auto | TR_MIN (ex. 3500) ; installer | desinstaller
+  gardien langue         langue de Gardien : fr | en (anglais)
   gardien version        version, auteur et signature
   gardien aide           cette aide
 
@@ -36,6 +37,9 @@ Ce qu'il fait, du plus doux au plus fort :
   4. mémoire saturée ou CPU abusif 10 min      -> vous demande s'il faut fermer l'app
 Il ne touche jamais aux processus système, aux protégés, ni à l'app au premier plan.
 Quand il s'arrête (q, Ctrl+C, fenêtre fermée), tout ce qu'il a freiné revient à la normale.
+
+Les commandes ont aussi un nom anglais (status, log, resume, protect, fans, language…) :
+« gardien language en » passe Gardien en anglais.
 """
 import fcntl
 import fnmatch
@@ -50,7 +54,7 @@ import sys
 import threading
 import time
 
-VERSION = "0.10.2"                      # seule source du numéro de version (app et paquet le lisent ici)
+VERSION = "0.11.0"                      # seule source du numéro de version (app et paquet le lisent ici)
 AUTEUR = "itsj2D"
 COPYRIGHT = "© 2026 itsj2D. Tous droits réservés."
 from collections import deque
@@ -85,17 +89,19 @@ MOI = os.getuid()
 MON_PID = os.getpid()
 NCPU = os.cpu_count() or 1
 ENV_C = dict(os.environ, LC_ALL="C", LANG="C")
+LANGUES = ("fr", "en")                               # langues de Gardien (voir T(), plus bas)
 
+AIDE_CPU = ("100 = un cœur entier (le Mac en compte %d). seuil_systeme_pct = charge totale "
+            "du Mac au-delà de laquelle on plafonne. plafond_pct = part de CPU laissée à un "
+            "processus plafonné. question_apres_s = durée cumulée d'abus avant de vous "
+            "proposer de le fermer.")
 DEFAUT = {
     "_aide": "Réglages du gardien. Les noms acceptent * (ex. \"Google*Update*\") et désignent "
              "le nom du processus OU le nom de l'application (.app) qui le contient. "
              "Relancez gardien après une modification.",
     "intervalle_s": 5,
     "cpu": {
-        "_aide": "100 = un cœur entier (le Mac en compte %d). seuil_systeme_pct = charge totale "
-                 "du Mac au-delà de laquelle on plafonne. plafond_pct = part de CPU laissée à un "
-                 "processus plafonné. question_apres_s = durée cumulée d'abus avant de vous "
-                 "proposer de le fermer." % NCPU,
+        "_aide": AIDE_CPU % NCPU,
         "seuil_processus_pct": 80,
         "duree_avant_action_s": 30,
         "seuil_systeme_pct": 85,
@@ -181,7 +187,8 @@ LIMITES = {
     ("ventilateurs", "tr_min"): (1000, 8000),   # le programme d'aide ramène ensuite aux limites du Mac
 }
 LISTES = {("proteges",), ("sans_gel",), ("inutiles", "liste")}
-CHOIX = {("inutiles", "quand_terminer"): ("toujours", "si_gourmand", "jamais"),
+CHOIX = {("langue",): LANGUES,
+         ("inutiles", "quand_terminer"): ("toujours", "si_gourmand", "jamais"),
          ("ventilateurs", "mode"): ("auto", "manuel"),
          ("barre", "temperature_dans_la_barre"): (True, False)}
 
@@ -212,8 +219,57 @@ def ok(cmd):
         return False
 
 
+# ---------------------------------------------------------------- langue
+# Deux langues, "fr" et "en", choisies dans config.json (clé « langue ») : à l'installation, dans
+# Paramètres › Général, ou avec « gardien langue ». Sans choix enregistré (pas encore de config.json,
+# ou installation d'avant le choix de la langue) : la langue du Mac (français s'il est en français,
+# sinon anglais), inscrite dans config.json à sa création.
+# Les textes sont écrits en français dans le code ; T() les traduit avec la table EN, en fin de fichier.
+LANGUE = "fr"                                        # réglée par main() et charger_config()
+
+
+def langue_du_mac():
+    """« fr » si la langue principale du Mac est le français, sinon « en »."""
+    m = re.search(r'"?([A-Za-z]+)', run(["defaults", "read", "-g", "AppleLanguages"]).replace("(", " ", 1))
+    code = m.group(1) if m else os.environ.get("LANG", "")
+    return "fr" if code.lower().startswith("fr") else "en"
+
+
+def langue_de(perso):
+    """La langue d'un config.json déjà lu (voir plus haut)."""
+    l = perso.get("langue") if isinstance(perso, dict) else None
+    return l if l in LANGUES else langue_du_mac()
+
+
+def lire_langue():
+    try:
+        with open(F_CONFIG, encoding="utf-8") as f:
+            return langue_de(json.load(f))
+    except (OSError, ValueError):            # pas de réglages (ou illisibles) : la langue du Mac
+        return langue_du_mac()
+
+
+def T(texte):
+    """Le texte dans la langue choisie : le français sert de clé à la table EN."""
+    if LANGUE == "fr":
+        return texte
+    t = EN.get(texte, texte)
+    return t[1] if isinstance(t, tuple) else t
+
+
+def TN(n, un, plusieurs=None):
+    """Singulier ou pluriel selon n (français : 0 et 1 au singulier ; anglais : 1 seulement).
+    En anglais, l'entrée de la table peut être un couple (singulier, pluriel)."""
+    if LANGUE == "fr":
+        return un if n <= 1 or not plusieurs else plusieurs
+    t = EN.get(un, un)
+    if isinstance(t, tuple):
+        return t[0] if n == 1 else t[1]
+    return t
+
+
 def taille(mo):
-    return "%.1f Go" % (mo / 1024) if mo >= 1024 else "%d Mo" % mo
+    return T("%.1f Go") % (mo / 1024) if mo >= 1024 else T("%d Mo") % mo
 
 
 def icone_lancee():
@@ -261,17 +317,48 @@ def ecrire_json(chemin, donnees):
     os.replace(tmp, chemin)
 
 
+def defaut(langue):
+    """Les réglages d'origine à écrire dans config.json : explications (« _aide ») et langue choisies."""
+    d = json.loads(json.dumps(DEFAUT))
+
+    def traduire(x):
+        for k, v in x.items():
+            if k.startswith("_aide") and isinstance(v, str):
+                x[k] = T(v)
+            elif isinstance(v, dict):
+                traduire(v)
+    traduire(d)
+    d["cpu"]["_aide"] = T(AIDE_CPU) % NCPU
+    d["langue"] = langue
+    return d
+
+
+def remplacer_aides(perso, modele):
+    """Remet dans config.json (déjà lu) les explications « _aide » de `modele` (après un changement de langue)."""
+    for k, v in modele.items():
+        if k.startswith("_aide") and k in perso:
+            perso[k] = v
+        elif isinstance(v, dict) and isinstance(perso.get(k), dict):
+            remplacer_aides(perso[k], v)
+
+
 def charger_config():
+    """Lit config.json (le crée s'il manque) et règle la langue de Gardien d'après lui."""
+    global LANGUE
     os.makedirs(DOSSIER, exist_ok=True)
     if not os.path.exists(F_CONFIG):
-        ecrire_json(F_CONFIG, DEFAUT)
-        return json.loads(json.dumps(DEFAUT))
+        LANGUE = langue_du_mac()
+        d = defaut(LANGUE)
+        ecrire_json(F_CONFIG, d)
+        return fusion(DEFAUT, d)
     try:
         with open(F_CONFIG, encoding="utf-8") as f:
             perso = json.load(f)
     except ValueError as e:
-        sys.exit("Réglages illisibles (%s) : %s\nCorrigez le fichier, ou supprimez-le pour "
-                 "revenir aux valeurs par défaut." % (F_CONFIG, e))
+        LANGUE = langue_du_mac()
+        sys.exit(T("Réglages illisibles (%s) : %s\nCorrigez le fichier, ou supprimez-le pour "
+                   "revenir aux valeurs par défaut.") % (F_CONFIG, e))
+    LANGUE = langue_de(perso)
     return fusion(DEFAUT, perso)
 
 
@@ -309,30 +396,30 @@ def modifier_listes(nom, ajouter_a, retirer_de=None):
 
 def valider_limites(valeur):
     if not isinstance(valeur, list):
-        raise ValueError("limites : une liste est attendue")
+        raise ValueError(T("limites : une liste est attendue"))
     propre, vus = [], set()
     for lim in valeur:
         if not isinstance(lim, dict):
-            raise ValueError("limites : chaque entrée doit être un objet")
+            raise ValueError(T("limites : chaque entrée doit être un objet"))
         nom = lim.get("nom")
         if not isinstance(nom, str) or not nom.strip():
-            raise ValueError("limites : nom manquant")
+            raise ValueError(T("limites : nom manquant"))
         nom = nom.strip()
         if nom.lower() in vus:
             continue
         vus.add(nom.lower())
         basse = lim.get("priorite_basse", False)
         if not isinstance(basse, bool):
-            raise ValueError("limites : priorite_basse doit valoir true ou false")
+            raise ValueError(T("limites : priorite_basse doit valoir true ou false"))
         nombres = {}
         for cle, bas, haut in (("cpu_max", 10, 100 * NCPU), ("ram_max_mo", 100, 65536)):
             v = lim.get(cle, 0) or 0
             if isinstance(v, bool) or not isinstance(v, (int, float)):
-                raise ValueError("limites : %s doit être un nombre" % cle)
+                raise ValueError(T("limites : %s doit être un nombre") % cle)
             nombres[cle] = 0 if v <= 0 else int(round(min(haut, max(bas, v))))
         action = lim.get("ram_action", "prevenir")
         if action not in ("prevenir", "fermer"):
-            raise ValueError("limites : ram_action doit valoir prevenir ou fermer")
+            raise ValueError(T("limites : ram_action doit valoir prevenir ou fermer"))
         if basse or nombres["cpu_max"] or nombres["ram_max_mo"]:      # sinon rien à limiter
             propre.append({"nom": nom, "priorite_basse": basse, "cpu_max": nombres["cpu_max"],
                            "ram_max_mo": nombres["ram_max_mo"], "ram_action": action})
@@ -345,12 +432,12 @@ def valider_reglage(chemin, valeur):
         return valider_limites(valeur)
     if chemin in LIMITES:
         if isinstance(valeur, bool) or not isinstance(valeur, (int, float)):
-            raise ValueError("%s : un nombre est attendu" % ".".join(chemin))
+            raise ValueError(T("%s : un nombre est attendu") % ".".join(chemin))
         bas, haut = LIMITES[chemin]
         return int(round(min(haut, max(bas, valeur))))
     if chemin in LISTES:
         if not isinstance(valeur, list):
-            raise ValueError("%s : une liste est attendue" % ".".join(chemin))
+            raise ValueError(T("%s : une liste est attendue") % ".".join(chemin))
         propre = []
         for nom in valeur:
             nom = nom.strip() if isinstance(nom, str) else ""
@@ -359,9 +446,9 @@ def valider_reglage(chemin, valeur):
         return propre
     if chemin in CHOIX:
         if valeur not in CHOIX[chemin] or isinstance(valeur, bool) != isinstance(CHOIX[chemin][0], bool):
-            raise ValueError("%s : valeur non permise (%r)" % (".".join(chemin), valeur))
+            raise ValueError(T("%s : valeur non permise (%r)") % (".".join(chemin), valeur))
         return valeur
-    raise ValueError("réglage inconnu : %s" % ".".join(chemin))
+    raise ValueError(T("réglage inconnu : %s") % ".".join(chemin))
 
 
 def ecrire_reglages(modifs):
@@ -381,7 +468,7 @@ def ecrire_reglages(modifs):
                 feuilles.append((c, valider_reglage(c, v)))
 
     if not isinstance(modifs, dict):
-        raise ValueError("un objet JSON est attendu")
+        raise ValueError(T("un objet JSON est attendu"))
     parcourir(modifs, ())
     for chemin, valeur in feuilles:
         d = perso
@@ -671,7 +758,7 @@ class Gardien(object):
                 n += 1
         os.remove(F_ETAT)
         if n:
-            self.log("↺ %d processus remis à la normale après un arrêt brutal du gardien" % n)
+            self.log(TN(n, "↺ %d processus remis à la normale après un arrêt brutal du gardien") % n)
 
     def relacher_tout(self):
         """Remet à la normale tout ce que le gardien a freiné. Renvoie le nombre de processus."""
@@ -697,7 +784,7 @@ class Gardien(object):
         n = self.relacher_tout()
         if not self.simu and os.path.exists(F_ETAT):
             os.remove(F_ETAT)
-        print("\nGardien arrêté%s." % (" : %d processus remis à la normale" % n if n else ""))
+        print(TN(n, "\nGardien arrêté : %d processus remis à la normale.") % n if n else T("\nGardien arrêté."))
 
     def suspendre_plafonds(self):
         for cle, t in list(self.plafonds.items()):
@@ -729,12 +816,12 @@ class Gardien(object):
         if self.simu or ok(["taskpolicy", "-b", "-p", str(p.pid)]):
             self.arriere[p.cle] = p.pid
             s["etape"], s["t_etape"] = 1, now
-            self.log("▼ %s (%d) passé en arrière-plan : %.0f %% CPU depuis %d s"
+            self.log(T("▼ %s (%d) passé en arrière-plan : %.0f %% CPU depuis %d s")
                      % (p.nom, p.pid, p.cpu, now - s["haut"]))
             self.sauver_etat()
         else:
             self.echecs.add(p.cle)
-            self.log("! impossible de ralentir %s (%d)" % (p.nom, p.pid))
+            self.log(T("! impossible de ralentir %s (%d)") % (p.nom, p.pid))
 
     def plafonner(self, p, s, total, now):
         part = max(0.05, min(1.0, self.cfg["cpu"]["plafond_pct"] / max(p.cpu, 1.0)))
@@ -743,7 +830,7 @@ class Gardien(object):
             t.start()
             self.plafonds[p.cle] = t
         s["etape"], s["t_etape"] = 2, now
-        self.log("■ %s (%d) plafonné à %d %% : il prenait %.0f %%, Mac chargé à %.0f %%"
+        self.log(T("■ %s (%d) plafonné à %d %% : il prenait %.0f %%, Mac chargé à %.0f %%")
                  % (p.nom, p.pid, self.cfg["cpu"]["plafond_pct"], p.cpu, total))
         self.sauver_etat()
 
@@ -769,7 +856,7 @@ class Gardien(object):
         if s:
             s["etape"], s["bas"] = 0, None
         if fait:
-            self.log("▲ %s (%d) remis à la normale : %s" % (cle[1].rsplit("/", 1)[-1], cle[0], raison))
+            self.log(T("▲ %s (%d) remis à la normale : %s") % (cle[1].rsplit("/", 1)[-1], cle[0], raison))
             self.sauver_etat()
 
     def oublier(self, cle):
@@ -784,38 +871,38 @@ class Gardien(object):
         self.terminaisons[nom] = lst
         if len(lst) >= 3:
             self.abandon.add(nom)
-            self.log("! %s est relancé automatiquement par macOS : je le laisse. Pour le couper "
-                     "pour de bon : Réglages Système > Général > Ouverture > Autoriser en "
-                     "arrière-plan." % nom)
+            self.log(T("! %s est relancé automatiquement par macOS : je le laisse. Pour le couper "
+                       "pour de bon : Réglages Système > Général > Ouverture > Autoriser en "
+                       "arrière-plan.") % nom)
 
     def terminer_pid(self, p, raison, now):
         if self.simu:
-            self.log("✗ %s (%d) terminé : %s" % (p.nom, p.pid, raison))
+            self.log(T("✗ %s (%d) terminé : %s") % (p.nom, p.pid, raison))
             return
         try:
             os.kill(p.pid, signal.SIGTERM)
         except OSError:
             return
         self.a_achever.append([now + 5, p.pid, p.comm, p.nom])
-        self.log("✗ %s (%d) terminé : %s" % (p.nom, p.pid, raison), notif=True)
+        self.log(T("✗ %s (%d) terminé : %s") % (p.nom, p.pid, raison), notif=True)
         self.compter_terminaison(p.nom, now)
 
     def fermer_groupe(self, g, raison, now):
         if g["gui"]:
             bundle, pid = g["gui"]
             if self.simu:
-                self.log("✗ %s fermée : %s" % (g["nom"], raison))
+                self.log(T("✗ %s fermée : %s") % (g["nom"], raison))
                 return
             script = ('ignoring application responses\ntell application id "%s" to quit\n'
                       'end ignoring' % bundle)
             if bundle and ok(["osascript", "-e", script]):
                 self.fermetures.append([now + 20, pid, g["nom"]])
-                self.log("✗ %s : fermeture demandée (%s). L'app peut vous proposer d'enregistrer."
+                self.log(T("✗ %s : fermeture demandée (%s). L'app peut vous proposer d'enregistrer.")
                          % (g["nom"], raison), notif=True)
                 self.compter_terminaison(g["nom"], now)
             else:
-                self.log("! %s n'a pas pu être fermée : autorisez le Terminal dans Réglages Système "
-                         "> Confidentialité et sécurité > Automatisation." % g["nom"])
+                self.log(T("! %s n'a pas pu être fermée : autorisez le Terminal dans Réglages Système "
+                           "> Confidentialité et sécurité > Automatisation.") % g["nom"])
         else:
             for p in g["procs"]:
                 self.terminer_pid(p, raison, now)
@@ -829,7 +916,7 @@ class Gardien(object):
             elif pid in procs and procs[pid].comm == comm:
                 try:
                     os.kill(pid, signal.SIGKILL)
-                    self.log("✗ %s (%d) ne répondait pas : arrêt forcé" % (nom, pid))
+                    self.log(T("✗ %s (%d) ne répondait pas : arrêt forcé") % (nom, pid))
                 except OSError:
                     pass
         self.a_achever = reste
@@ -839,7 +926,7 @@ class Gardien(object):
             if now < ech:
                 reste.append(item)
             elif pid in procs:
-                self.log("… %s est toujours ouverte (une fenêtre attend peut-être votre réponse)" % nom)
+                self.log(T("… %s est toujours ouverte (une fenêtre attend peut-être votre réponse)") % nom)
         self.fermetures = reste
 
     def en_cours(self, pid):
@@ -857,7 +944,7 @@ class Gardien(object):
         cpu, ram = (g["cpu"], g["ram"]) if quoi == "app" else (p.cpu, p.ram)
         if mode != "toujours" and not (cpu >= regle["cpu_pct"] or ram >= regle["ram_mo"] or pression):
             return
-        raison = "déclaré inutile (%.0f %% CPU, %s)" % (cpu, taille(ram))
+        raison = T("déclaré inutile (%.0f %% CPU, %s)") % (cpu, taille(ram))
         if quoi == "app" and g["gui"]:
             if p.pid == g["gui"][1]:          # une seule demande de fermeture, via l'app elle-même
                 self.fermer_groupe(g, raison, now)
@@ -882,7 +969,7 @@ class Gardien(object):
 
         if p.groupe == self.groupe_front:
             if s["etape"]:
-                self.liberer(p.cle, "passé au premier plan")
+                self.liberer(p.cle, T("passé au premier plan"))
             return
         if s["etape"] == 0:
             if s["haut"] and now - s["haut"] >= c["duree_avant_action_s"]:
@@ -894,14 +981,14 @@ class Gardien(object):
                     and total >= c["seuil_systeme_pct"]):
                 self.plafonner(p, s, total, now)
             elif s["bas"] and now - s["bas"] >= 60:
-                self.liberer(p.cle, "redevenu calme")
+                self.liberer(p.cle, T("redevenu calme"))
                 s["cumul"] = 0.0
         elif s["etape"] == 2 and now - s["t_etape"] >= c["duree_plafond_s"]:
             self.lever_plafond(p, s, now)
 
         if cat == "normal" and s["cumul"] >= c["question_apres_s"]:
             s["cumul"] = 0.0
-            candidats.append((p.groupe, "consomme beaucoup de processeur depuis plus de %d min (%s)"
+            candidats.append((p.groupe, T("consomme beaucoup de processeur depuis plus de %d min (%s)")
                               % (c["question_apres_s"] // 60, p.nom), "cpu"))
 
     def proposer(self, g, raison, genre, now):
@@ -911,36 +998,36 @@ class Gardien(object):
         if not self.interactif:
             if not self.simu:         # la question attend dans le menu de la barre
                 if genre == "ram":
-                    titre = "%s occupe %s : mémoire saturée" % (g["nom"], taille(g["ram"]))
+                    titre = T("%s occupe %s : mémoire saturée") % (g["nom"], taille(g["ram"]))
                 elif genre == "limite":
-                    titre = "%s dépasse sa limite de mémoire (%s)" % (g["nom"], taille(g["ram"]))
+                    titre = T("%s dépasse sa limite de mémoire (%s)") % (g["nom"], taille(g["ram"]))
                 else:
-                    titre = "%s surcharge le processeur depuis %d min" % (
+                    titre = T("%s surcharge le processeur depuis %d min") % (
                         g["nom"], self.cfg["cpu"]["question_apres_s"] // 60)
                 self.questions_ouvertes[g["cle"]] = {"cle": g["cle"], "nom": g["nom"], "titre": titre,
                                                      "raison": raison, "genre": genre, "depuis": now}
             if self.service:
-                self.log("? %s %s. Cliquez sur l'icône Gardien en haut de l'écran pour répondre."
+                self.log(T("? %s %s. Cliquez sur l'icône Gardien en haut de l'écran pour répondre.")
                          % (g["nom"], raison), notif=True)
             else:
-                self.log("? %s %s : à fermer ? (je ne ferme rien sans vous en mode %s)"
+                self.log(T("? %s %s : à fermer ? (je ne ferme rien sans vous en mode %s)")
                          % (g["nom"], raison, "simulation" if self.simu else "auto"))
             return True
-        notifier("Gardien", "Question dans le Terminal : fermer %s ?" % g["nom"])
-        rep = self.demander("%s %s. La fermer ?" % (c(g["nom"], "1"), raison))
-        if rep == "o":
-            self.fermer_groupe(g, "fermé à votre demande", now)
-        elif rep == "t":
+        notifier("Gardien", T("Question dans le Terminal : fermer %s ?") % g["nom"])
+        rep = self.demander(T("%s %s. La fermer ?") % (c(g["nom"], "1"), raison))
+        if rep in ("o", "y"):                       # oui / yes
+            self.fermer_groupe(g, T("fermé à votre demande"), now)
+        elif rep in ("t", "a"):                     # toujours / always
             self.ajouter_liste(["inutiles", "liste"], g["nom"])
-            self.log("+ %s ajouté aux inutiles" % g["nom"])
-            self.fermer_groupe(g, "marqué inutile", now)
-        elif rep == "j":
+            self.log(T("+ %s ajouté aux inutiles") % g["nom"])
+            self.fermer_groupe(g, T("marqué inutile"), now)
+        elif rep in ("j", "p"):                     # jamais / protect
             self.ajouter_liste(["proteges"], g["nom"])
-            self.log("+ %s ajouté aux protégés : je n'y toucherai plus" % g["nom"])
+            self.log(T("+ %s ajouté aux protégés : je n'y toucherai plus") % g["nom"])
             for p in g["procs"]:
-                self.liberer(p.cle, "protégé à votre demande")
+                self.liberer(p.cle, T("protégé à votre demande"))
         else:
-            self.log("· %s laissé ouvert" % g["nom"])
+            self.log(T("· %s laissé ouvert") % g["nom"])
         return True
 
     def ajouter_liste(self, chemin, nom):
@@ -959,11 +1046,11 @@ class Gardien(object):
 
     def demander(self, texte, delai=30):
         self.vider_entree()
-        sys.stdout.write("\a\n%s %s\n  [o] oui   [n] non (défaut)   [j] jamais (protéger)   "
-                         "[t] toujours (marquer inutile)   %d s : " % (c("?", "1;33"), texte, delai))
+        sys.stdout.write(T("\a\n%s %s\n  [o] oui   [n] non (défaut)   [j] jamais (protéger)   "
+                           "[t] toujours (marquer inutile)   %d s : ") % (c("?", "1;33"), texte, delai))
         sys.stdout.flush()
         if not select.select([sys.stdin], [], [], delai)[0]:
-            print("\n  Pas de réponse : rien n'est fait.")
+            print(T("\n  Pas de réponse : rien n'est fait."))
             return "n"
         rep = sys.stdin.readline().strip().lower()
         return rep[:1] if rep else "n"
@@ -981,7 +1068,7 @@ class Gardien(object):
                 ligne = sys.stdin.readline()
                 if not ligne:
                     self.tty = False
-                elif ligne.strip().lower() in ("q", "quitter", "exit"):
+                elif ligne.strip().lower() in ("q", "quitter", "quit", "exit"):
                     raise KeyboardInterrupt
 
     # --- un tour de surveillance
@@ -1021,16 +1108,16 @@ class Gardien(object):
             if not self.en_pause:
                 self.en_pause = True
                 n = self.relacher_tout()
-                self.log("⏸ surveillance en pause %s%s"
-                         % ("jusqu'à %s" % heure(pause) if pause else "jusqu'à nouvel ordre",
-                            " : %d processus remis à la normale" % n if n else ""))
+                quand = T("jusqu'à %s") % heure(pause) if pause else T("jusqu'à nouvel ordre")
+                self.log(T("⏸ surveillance en pause %s") % quand
+                         + (TN(n, " : %d processus remis à la normale") % n if n else ""))
             self.questions_ouvertes.clear()
             self.afficher(procs, cats, total, libre, niveau, swap_u, swap_t)
             self.ecrire_statut(groupes, total, libre, niveau, pression, now, pause)
             return
         if self.en_pause:
             self.en_pause = False
-            self.log("▶ fin de la pause : surveillance reprise")
+            self.log(T("▶ fin de la pause : surveillance reprise"))
         self.achever(procs, now)
         candidats, vivants = [], set()
         for p in procs.values():
@@ -1041,7 +1128,7 @@ class Gardien(object):
             elif cat in ("normal", "apple"):
                 self.traiter_cpu(p, cat, total, now, candidats)
             elif p.cle in self.plafonds or p.cle in self.arriere:
-                self.liberer(p.cle, "désormais protégé")
+                self.liberer(p.cle, T("désormais protégé"))
         for cle in list(self.suivi):
             if cle not in vivants:
                 self.oublier(cle)
@@ -1052,7 +1139,7 @@ class Gardien(object):
                            and g["ram"] >= self.cfg["ram"]["seuil_app_mo"]),
                           key=lambda g: -g["ram"])
             for g in gros[:1]:
-                candidats.append((g["cle"], "occupe %s alors que la mémoire est saturée (%s %% libre)"
+                candidats.append((g["cle"], T("occupe %s alors que la mémoire est saturée (%s %% libre)")
                                   % (taille(g["ram"]), libre), "ram"))
         self.afficher(procs, cats, total, libre, niveau, swap_u, swap_t)
         for cle, q in list(self.questions_ouvertes.items()):   # questions devenues sans objet
@@ -1094,7 +1181,7 @@ class Gardien(object):
                         self.limites_arriere[p.cle] = p.pid
                         changement = True
                 if ("b", cle_g) not in self.limites_vues:
-                    annonce.append("priorité basse")
+                    annonce.append(T("priorité basse"))
                     self.limites_vues.add(("b", cle_g))
             # plafond du processeur : la part de temps laissée s'ajuste pour tenir la limite
             cpu_max = lim.get("cpu_max") or 0
@@ -1116,25 +1203,25 @@ class Gardien(object):
                         t.part = part
                         continue
                     if p.cle in self.plafonds:            # la limite remplace le frein automatique
-                        self.liberer(p.cle, "limite choisie par vous")
+                        self.liberer(p.cle, T("limite choisie par vous"))
                     if not self.simu:
                         t = Plafond(p.pid, part)
                         t.start()
                         self.limites_plafonds[p.cle] = t
                         changement = True
                 if ("p", cle_g) not in self.limites_vues:
-                    annonce.append("%d %% de processeur au maximum (il en prenait %.0f %%)" % (cpu_max, g["cpu"]))
+                    annonce.append(T("%d %% de processeur au maximum (il en prenait %.0f %%)") % (cpu_max, g["cpu"]))
                     self.limites_vues.add(("p", cle_g))
             else:
                 self.limites_part.pop(cle_g, None)
                 self.limites_vues.discard(("p", cle_g))
             if annonce:
-                self.log("◆ %s limité : %s" % (g["nom"], ", ".join(annonce)))
+                self.log(T("◆ %s limité : %s") % (g["nom"], ", ".join(annonce)))
             # mémoire : macOS ne permet pas de la plafonner, on prévient ou on ferme
             ram_max = lim.get("ram_max_mo") or 0
             if ram_max and g["ram"] > ram_max and now - self.limites_actions.get(cle_g, 0) > 600:
                 self.limites_actions[cle_g] = now
-                raison = "dépasse sa limite de %s (%s)" % (taille(ram_max), taille(g["ram"]))
+                raison = T("dépasse sa limite de %s (%s)") % (taille(ram_max), taille(g["ram"]))
                 if lim.get("ram_action") == "fermer" and g["cle"] != self.groupe_front:
                     self.fermer_groupe(g, raison, now)
                 else:
@@ -1235,7 +1322,7 @@ class Gardien(object):
             })
         except (OSError, ValueError, KeyError, TypeError, ZeroDivisionError) as e:
             if self.service:
-                print("statut non écrit : %s" % e, flush=True)
+                print(T("statut non écrit : %s") % e, flush=True)
 
     # --- affichage
     def completer_args(self, liste):
@@ -1252,19 +1339,19 @@ class Gardien(object):
     def texte_etat(self, p, cat):
         s = self.suivi.get(p.cle)
         if s and s["etape"] == 2:
-            return "■ plafonné", "1;35"
+            return T("■ plafonné"), "1;35"
         if s and s["etape"] == 1:
-            return "▼ arrière-plan", "33"
+            return T("▼ arrière-plan"), "33"
         if cat == "systeme":
-            return "système", "2"
+            return T("système"), "2"
         if cat == "protege":
-            return "protégé", "32"
+            return T("protégé"), "32"
         if cat == "inutile":
-            return "inutile", "31"
+            return T("inutile"), "31"
         if p.groupe == self.groupe_front and cat in ("normal", "apple"):
-            return "premier plan", "36"
+            return T("premier plan"), "36"
         if s and s["haut"]:
-            return "• surveillé %ds" % (time.time() - s["haut"]), "33"
+            return T("• surveillé %ds") % (time.time() - s["haut"]), "33"
         if cat == "apple":
             return "macOS", "2"
         return "", "0"
@@ -1275,10 +1362,10 @@ class Gardien(object):
         tri_ram = [p for p in sorted(procs.values(), key=lambda p: -p.ram) if p.pid not in deja][:4]
         liste = tri_cpu + tri_ram
         self.completer_args(liste)
-        L = [c(" %6s %6s %8s  %-16s %s" % ("PID", "CPU %", "RAM", "ÉTAT", "PROCESSUS"), "1")]
+        L = [c(" %6s %6s %8s  %-16s %s" % ("PID", "CPU %", "RAM", T("ÉTAT"), T("PROCESSUS")), "1")]
         for i, p in enumerate(liste):
             if i == len(tri_cpu) and tri_ram:
-                L.append(c("  … plus gros en mémoire :", "2"))
+                L.append(c(T("  … plus gros en mémoire :"), "2"))
             etat, code = self.texte_etat(p, cats.get(p.pid, ""))
             nom = p.nom + ((" " + p.args) if p.args else "")
             if p.app and p.app != p.nom:
@@ -1292,25 +1379,25 @@ class Gardien(object):
         n = int(round(total / 5.0))
         couleur = "32" if total < 60 else ("33" if total < 85 else "31")
         barre = c("█" * n, couleur) + c("░" * (20 - n), "2")
-        pr = {1: c("normale", "32"), 2: c("élevée", "33"), 4: c("critique", "31")}.get(niveau, str(niveau))
-        return (" CPU %s %3.0f %%    RAM libre %s %%  pression %s    swap %.1f / %.1f Go"
+        pr = {1: c(T("normale"), "32"), 2: c(T("élevée"), "33"), 4: c(T("critique"), "31")}.get(niveau, str(niveau))
+        return (T(" CPU %s %3.0f %%    RAM libre %s %%  pression %s    swap %.1f / %.1f Go")
                 % (barre, total, "?" if libre is None else libre, pr, swap_u / 1024, swap_t / 1024))
 
     def afficher(self, procs, cats, total, libre, niveau, swap_u, swap_t):
         if self.service:
             return
         largeur = shutil.get_terminal_size((110, 30)).columns
-        mode = "simulation" if self.simu else ("actif" if self.interactif else "auto")
+        mode = "simulation" if self.simu else (T("actif") if self.interactif else "auto")
         if self.cible:
-            mode += " · cible « %s »" % self.cible
+            mode += T(" · cible « %s »") % self.cible
         if self.en_pause:
-            mode += c(" · EN PAUSE (gardien reprendre)", "1;33")
-        L = [c(" GARDIEN ", "1;7") + "  %s   mode %s   (q + Entrée ou Ctrl+C pour quitter)"
+            mode += c(T(" · EN PAUSE (gardien reprendre)"), "1;33")
+        L = [c(" GARDIEN ", "1;7") + T("  %s   mode %s   (q + Entrée ou Ctrl+C pour quitter)")
              % (datetime.now().strftime("%H:%M:%S"), mode),
              self.entete(total, libre, niveau, swap_u, swap_t), ""]
         L += self.lignes_tableau(procs, cats, largeur)
-        L += ["", c(" Dernières actions :", "1")]
-        L += ["  " + r[: largeur - 3] for r in self.recentes] or ["  (aucune pour l'instant)"]
+        L += ["", c(T(" Dernières actions :"), "1")]
+        L += ["  " + r[: largeur - 3] for r in self.recentes] or [T("  (aucune pour l'instant)")]
         sys.stdout.write(("\033[H\033[2J" if COULEUR else "\n") + "\n".join(L) + "\n")
         sys.stdout.flush()
 
@@ -1319,15 +1406,16 @@ class Gardien(object):
         largeur = shutil.get_terminal_size((110, 30)).columns
         print(self.entete(total, libre, niveau, swap_u, swap_t) + "\n")
         print("\n".join(self.lignes_tableau(procs, cats, largeur)))
-        print(c("\n Applications les plus lourdes (toutes leurs parties) :", "1"))
+        print(c(T("\n Applications les plus lourdes (toutes leurs parties) :"), "1"))
         for g in sorted(groupes.values(), key=lambda g: -g["ram"])[:6]:
-            print("   %8s  %5.0f %% CPU  %s (%d processus)" % (taille(g["ram"]), g["cpu"], g["nom"], len(g["procs"])))
+            print(TN(len(g["procs"]), "   %8s  %5.0f %% CPU  %s (%d processus)")
+                  % (taille(g["ram"]), g["cpu"], g["nom"], len(g["procs"])))
         inut = sorted(set(p.nom for p in procs.values() if cats[p.pid] == "inutile"))
         if inut:
-            print(c("\n Inutiles en cours d'exécution : ", "1") + ", ".join(inut))
+            print(c(T("\n Inutiles en cours d'exécution : "), "1") + ", ".join(inut))
         if pression:
-            print(c("\n Mémoire saturée : lancez « gardien » pour libérer de la place.", "31"))
-        print("\n Gardien automatique : " + etat_service())
+            print(c(T("\n Mémoire saturée : lancez « gardien » pour libérer de la place."), "31"))
+        print(T("\n Gardien automatique : ") + etat_service())
 
 
 # ---------------------------------------------------------------- service (LaunchAgent)
@@ -1348,9 +1436,9 @@ def info_service(label=LABEL):
 def etat_service():
     charge, pid = info_service()
     if not charge:
-        return "désactivé (pour l'activer : gardien service activer)"
-    return ("actif (PID %d), démarre à chaque ouverture de session" % pid if pid
-            else "chargé, en cours de redémarrage")
+        return T("désactivé (pour l'activer : gardien service activer)")
+    return (T("actif (PID %d), démarre à chaque ouverture de session") % pid if pid
+            else T("chargé, en cours de redémarrage"))
 
 
 def activer_service():
@@ -1375,12 +1463,12 @@ def activer_service():
     subprocess.call(["launchctl", "enable", cible_launchd()])
     r = subprocess.run(["launchctl", "bootstrap", "gui/%d" % MOI, F_PLIST], capture_output=True, text=True)
     if r.returncode != 0:
-        sys.exit("Échec du démarrage du service : %s" % (r.stderr.strip() or r.returncode))
+        sys.exit(T("Échec du démarrage du service : %s") % (r.stderr.strip() or r.returncode))
     for _ in range(20):
         if info_service()[1]:
             break
         time.sleep(0.25)
-    print("Gardien automatique : " + etat_service())
+    print(T("Gardien automatique : ") + etat_service())
 
 
 def desactiver_service(garder_plist=False):
@@ -1401,15 +1489,15 @@ def binaire_barre():
 def etat_barre():
     charge, pid = info_service(LABEL_BARRE)
     if not charge:
-        return "désactivée (pour l'activer : gardien barre activer)"
-    return ("affichée (PID %d), réapparaît à chaque ouverture de session" % pid if pid
-            else "quittée : elle reviendra à la prochaine ouverture de session (ou : gardien barre activer)")
+        return T("désactivée (pour l'activer : gardien barre activer)")
+    return (T("affichée (PID %d), réapparaît à chaque ouverture de session") % pid if pid
+            else T("quittée : elle reviendra à la prochaine ouverture de session (ou : gardien barre activer)"))
 
 
 def activer_barre():
     import plistlib
     if not os.path.exists(binaire_barre()):
-        sys.exit("L'icône n'est pas encore construite : lancez %s"
+        sys.exit(T("L'icône n'est pas encore construite : lancez %s")
                  % os.path.join(DOSSIER, "barre", "construire.sh"))
     os.makedirs(os.path.dirname(F_PLIST_BARRE), exist_ok=True)
     with open(F_PLIST_BARRE, "wb") as f:
@@ -1438,12 +1526,12 @@ def activer_barre():
     r = subprocess.run(["launchctl", "bootstrap", "gui/%d" % MOI, F_PLIST_BARRE],
                        capture_output=True, text=True)
     if r.returncode != 0:
-        sys.exit("Échec du démarrage de l'icône : %s" % (r.stderr.strip() or r.returncode))
+        sys.exit(T("Échec du démarrage de l'icône : %s") % (r.stderr.strip() or r.returncode))
     for _ in range(20):
         if info_service(LABEL_BARRE)[1]:
             break
         time.sleep(0.25)
-    print("Icône de la barre des menus : " + etat_barre())
+    print(T("Icône de la barre des menus : ") + etat_barre())
 
 
 def desactiver_barre():
@@ -1471,22 +1559,23 @@ def ventilateurs(action):
     if action in ("installer", "desinstaller", "désinstaller"):
         action = "desinstaller" if action != "installer" else action
         if action == "installer" and not os.path.exists(AIDE_VENTILOS):
-            sys.exit("Le programme d'aide n'est pas construit : lancez %s"
+            sys.exit(T("Le programme d'aide n'est pas construit : lancez %s")
                      % os.path.join(DOSSIER, "barre", "construire.sh"))
         if action == "installer" and not nombre_ventilateurs():
-            sys.exit("Ce Mac n'a pas de ventilateur : il n'y a rien à régler.")
+            sys.exit(T("Ce Mac n'a pas de ventilateur : il n'y a rien à régler."))
         charger_config()
         args = [INSTALLEUR_VENTILOS, action] + ([AIDE_VENTILOS, F_CONFIG] if action == "installer" else [])
         commande = " & \" \" & ".join("quoted form of %s" % chaine_applescript(a) for a in args)
-        script = ('do shell script "/bin/bash " & %s with administrator privileges with prompt %s'
-                  % (commande, chaine_applescript(
-                      "Gardien a besoin de votre mot de passe pour %s le réglage des ventilateurs."
-                      % ("installer" if action == "installer" else "retirer"))))
+        invite = (T("Gardien a besoin de votre mot de passe pour installer le réglage des ventilateurs.")
+                  if action == "installer" else
+                  T("Gardien a besoin de votre mot de passe pour retirer le réglage des ventilateurs."))
+        script = ('do shell script "GARDIEN_LANGUE=%s /bin/bash " & %s with administrator privileges with prompt %s'
+                  % (LANGUE, commande, chaine_applescript(invite)))
         r = subprocess.run(["osascript", "-e", script], capture_output=True, text=True)
         if r.returncode != 0:
             if "-128" in r.stderr:
-                sys.exit("Annulé : rien n'a été modifié.")
-            sys.exit("Échec : %s" % (r.stderr.strip() or r.stdout.strip()))
+                sys.exit(T("Annulé : rien n'a été modifié."))
+            sys.exit(T("Échec : %s") % (r.stderr.strip() or r.stdout.strip()))
         print(r.stdout.strip())
         return
     if action in ("auto",) or (action and action.isdigit()):
@@ -1495,24 +1584,24 @@ def ventilateurs(action):
         try:
             ecrire_reglages(modifs)
         except ValueError as e:
-            sys.exit("Réglage refusé : %s" % e)
+            sys.exit(T("Réglage refusé : %s") % e)
         cfg = charger_config()["ventilateurs"]
-        print("Ventilateurs : %s." % ("automatiques (macOS décide)" if cfg["mode"] == "auto"
-                                       else "au moins %d tours/min" % cfg["tr_min"]))
+        print(T("Ventilateurs : automatiques (macOS décide).") if cfg["mode"] == "auto"
+              else T("Ventilateurs : au moins %d tours/min.") % cfg["tr_min"])
         if not installe and cfg["mode"] == "manuel":
-            print("Attention : le programme d'aide n'est pas installé, rien ne changera tant que "
-                  "vous n'aurez pas lancé « gardien ventilateurs installer ».")
+            print(T("Attention : le programme d'aide n'est pas installé, rien ne changera tant que "
+                    "vous n'aurez pas lancé « gardien ventilateurs installer »."))
         return
     cfg = charger_config()["ventilateurs"]
-    print("Réglage : %s" % ("automatique (macOS décide)" if cfg["mode"] == "auto"
-                            else "au moins %d tours/min" % cfg["tr_min"]))
-    print("Programme d'aide : %s" % ("installé" if installe else
-                                     "non installé (gardien ventilateurs installer)"))
+    print(T("Réglage : automatique (macOS décide)") if cfg["mode"] == "auto"
+          else T("Réglage : au moins %d tours/min") % cfg["tr_min"])
+    print(T("Programme d'aide : installé") if installe else
+          T("Programme d'aide : non installé (gardien ventilateurs installer)"))
     if os.path.exists(AIDE_VENTILOS):
         try:
             etat = json.loads(run([AIDE_VENTILOS, "--etat"]))
             for n, v in enumerate(etat["ventilateurs"], 1):
-                print("  ventilateur %d : %d tours/min (minimum actuel %d, plage %s-%d)"
+                print(T("  ventilateur %d : %d tours/min (minimum actuel %d, plage %s-%d)")
                       % (n, v["actuel"], v["minimum"], v["minimum_apple"] or v["minimum"], v["maximum"]))
         except (ValueError, KeyError, TypeError):
             pass
@@ -1545,7 +1634,7 @@ def boucle_service():
             cfg = charger_config()
         except SystemExit as e:      # réglages illisibles : valeurs par défaut, sans s'arrêter
             print(e, flush=True)
-            notifier("Gardien", "Réglages illisibles : valeurs par défaut utilisées.")
+            notifier("Gardien", T("Réglages illisibles : valeurs par défaut utilisées."))
             cfg = json.loads(json.dumps(DEFAUT))
         try:
             mtime = os.path.getmtime(F_CONFIG)
@@ -1556,7 +1645,7 @@ def boucle_service():
         try:
             g.recuperer_etat()
             if en_pause:
-                g.log("▶ reprise de la surveillance automatique")
+                g.log(T("▶ reprise de la surveillance automatique"))
             en_pause = False
             while not drapeaux["ceder"]:
                 g.tour()
@@ -1565,14 +1654,14 @@ def boucle_service():
                     time.sleep(0.5)
                 try:
                     if os.path.getmtime(F_CONFIG) != mtime:
-                        g.log("↻ réglages modifiés : rechargement")
+                        g.log(T("↻ réglages modifiés : rechargement"))
                         break
                 except OSError:
                     break
         finally:
             g.nettoyer()
         if drapeaux["ceder"]:
-            g.log("⏸ pause : un gardien a été ouvert dans un terminal")
+            g.log(T("⏸ pause : un gardien a été ouvert dans un terminal"))
             en_pause = True
             fcntl.flock(verrou, fcntl.LOCK_UN)
             time.sleep(3)
@@ -1589,18 +1678,32 @@ def prendre(verrou):
 # ---------------------------------------------------------------- commandes
 
 ACTIONS_SERVICE = {"activer": "activer", "desactiver": "desactiver", "désactiver": "desactiver",
-                   "redemarrer": "redemarrer", "redémarrer": "redemarrer", "statut": "statut"}
+                   "redemarrer": "redemarrer", "redémarrer": "redemarrer", "statut": "statut",
+                   "enable": "activer", "disable": "desactiver", "restart": "redemarrer", "status": "statut"}
+# noms anglais des commandes -> nom français
+COMMANDES_EN = {"status": "statut", "log": "journal", "help": "aide", "resume": "reprendre",
+                "protect": "proteger", "unwanted": "inutile", "bar": "barre", "settings": "reglages",
+                "fans": "ventilateurs", "language": "langue"}
+ACTIONS_REGLAGES = {"lire": "lire", "read": "lire", "ecrire": "ecrire", "écrire": "ecrire", "write": "ecrire",
+                    "origine": "origine", "reset": "origine"}
+ACTIONS_VENTILOS = {"auto": "auto", "installer": "installer", "install": "installer",
+                    "desinstaller": "desinstaller", "désinstaller": "desinstaller", "uninstall": "desinstaller",
+                    "etat": "etat", "état": "etat", "status": "etat"}
+NOMS_LANGUES = {"fr": "fr", "francais": "fr", "français": "fr", "french": "fr",
+                "en": "en", "anglais": "en", "english": "en"}
 
 
 def main():
+    global LANGUE
+    LANGUE = lire_langue()
     args, cmd, action = sys.argv[1:], None, "statut"
     simu = auto = service = False
     cible = intervalle = duree = nom = minutes = None
     i = 0
     try:
         while i < len(args):
-            a = args[i]
-            if a in ("statut", "status", "journal", "config", "aide", "help", "-h", "--help",
+            a = COMMANDES_EN.get(args[i], args[i])
+            if a in ("statut", "journal", "config", "aide", "-h", "--help",
                      "reprendre", "version", "--version"):
                 cmd = a
             elif a in ("service", "barre"):
@@ -1610,9 +1713,9 @@ def main():
                     action = ACTIONS_SERVICE[args[i]]
             elif a in ("reglages", "réglages"):
                 cmd = "reglages"
-                if i + 1 < len(args) and args[i + 1] in ("lire", "ecrire", "écrire", "origine"):
+                if i + 1 < len(args) and args[i + 1] in ACTIONS_REGLAGES:
                     i += 1
-                    action = "ecrire" if args[i] == "écrire" else args[i]
+                    action = ACTIONS_REGLAGES[args[i]]
                     if action == "ecrire":
                         i += 1
                         nom = args[i]
@@ -1622,9 +1725,15 @@ def main():
                 cmd = "ventilateurs"
                 if i + 1 < len(args):
                     i += 1
-                    nom = args[i]
-                    if not (nom in ("auto", "installer", "desinstaller", "désinstaller", "etat", "état")
-                            or nom.isdigit()):
+                    nom = ACTIONS_VENTILOS.get(args[i], args[i])
+                    if not (nom in ACTIONS_VENTILOS.values() or nom.isdigit()):
+                        raise ValueError
+            elif a == "langue":
+                cmd = "langue"
+                if i + 1 < len(args):
+                    i += 1
+                    nom = NOMS_LANGUES.get(args[i].lower())
+                    if not nom:
                         raise ValueError
             elif a == "pause":
                 cmd = "pause"
@@ -1643,38 +1752,53 @@ def main():
                 simu = True
             elif a in ("--auto", "-a", "auto"):
                 auto = True
-            elif a == "--cible":
+            elif a in ("--cible", "--target"):
                 i += 1
                 cible = args[i]
-            elif a == "--intervalle":
+            elif a in ("--intervalle", "--interval"):
                 i += 1
                 intervalle = max(1.0, float(args[i]))
-            elif a == "--duree":
+            elif a in ("--duree", "--duration"):
                 i += 1
                 duree = float(args[i])
             else:
-                sys.exit("Option inconnue : %s (voir « gardien aide »)" % a)
+                sys.exit(T("Option inconnue : %s (voir « gardien aide »)") % args[i])
             i += 1
     except (IndexError, ValueError):
-        sys.exit("Valeur manquante ou invalide après %s (voir « gardien aide »)" % args[i - 1])
+        sys.exit(T("Valeur manquante ou invalide après %s (voir « gardien aide »)") % args[i - 1])
 
     if service:
         os.makedirs(DOSSIER, exist_ok=True)
         boucle_service()
         return
     if cmd in ("version", "--version"):
-        print("Gardien %s par %s\n%s" % (VERSION, AUTEUR, COPYRIGHT))
+        print(T("Gardien %s par %s\n%s") % (VERSION, AUTEUR, T(COPYRIGHT)))
         r = subprocess.run(["/usr/bin/codesign", "-dvv", APP_BARRE], capture_output=True, text=True)
         auteurs = [l.split("=", 1)[1] for l in r.stderr.splitlines() if l.startswith("Authority=")]
         ok = subprocess.run(["/usr/bin/codesign", "--verify", "--deep", "--strict", APP_BARRE],
                             capture_output=True).returncode == 0
-        print("App : %s\nSignature : %s" % (APP_BARRE, ("%s, %s" % (auteurs[0] if auteurs else "locale (ad hoc)",
-                                                                   "intacte" if ok else "INVALIDE : l'app a été modifiée"))))
+        print(T("App : %s\nSignature : %s") % (APP_BARRE, ("%s, %s" % (auteurs[0] if auteurs else T("locale (ad hoc)"),
+                                                                     T("intacte") if ok else T("INVALIDE : l'app a été modifiée")))))
         return
-    if cmd in ("aide", "help", "-h", "--help"):
-        print(__doc__)
-        print(COPYRIGHT)
-        print("Fichiers : %s (réglages), %s (journal)" % (F_CONFIG, F_JOURNAL))
+    if cmd in ("aide", "-h", "--help"):
+        print(T(__doc__))
+        print(T(COPYRIGHT))
+        print(T("Fichiers : %s (réglages), %s (journal)") % (F_CONFIG, F_JOURNAL))
+        return
+    if cmd == "langue":
+        if nom:
+            try:
+                ecrire_reglages({"langue": nom})
+            except ValueError as e:
+                sys.exit(T("Réglage refusé : %s") % e)
+            LANGUE = nom
+            with open(F_CONFIG, encoding="utf-8") as f:
+                perso = json.load(f)
+            remplacer_aides(perso, defaut(nom))           # explications de config.json dans la même langue
+            ecrire_json(F_CONFIG, perso)
+            print(T("Gardien est maintenant en français. L'icône et la surveillance suivent en quelques secondes."))
+        else:
+            print(T("Langue de Gardien : français. Pour passer en anglais : gardien langue en"))
         return
     if cmd == "service":
         if action == "activer":
@@ -1682,41 +1806,41 @@ def main():
             activer_service()
         elif action == "desactiver":
             desactiver_service()
-            print("Gardien automatique désactivé : il ne démarrera plus à l'ouverture de session.")
+            print(T("Gardien automatique désactivé : il ne démarrera plus à l'ouverture de session."))
         elif action == "redemarrer":
             subprocess.call(["launchctl", "kickstart", "-k", cible_launchd()])
             time.sleep(1)
-            print("Gardien automatique : " + etat_service())
+            print(T("Gardien automatique : ") + etat_service())
         else:
-            print("Gardien automatique : " + etat_service())
+            print(T("Gardien automatique : ") + etat_service())
             if os.path.exists(F_LOG_SERVICE) and os.path.getsize(F_LOG_SERVICE) > 0:
-                print("Messages techniques : %s" % F_LOG_SERVICE)
+                print(T("Messages techniques : %s") % F_LOG_SERVICE)
         return
     if cmd == "barre":
         if action == "activer":
             activer_barre()
         elif action == "desactiver":
             desactiver_barre()
-            print("Icône de la barre des menus désactivée : elle ne reviendra plus à l'ouverture de session.")
+            print(T("Icône de la barre des menus désactivée : elle ne reviendra plus à l'ouverture de session."))
         elif action == "redemarrer":
             subprocess.call(["launchctl", "kickstart", "-k", cible_launchd(LABEL_BARRE)])
             time.sleep(1)
-            print("Icône de la barre des menus : " + etat_barre())
+            print(T("Icône de la barre des menus : ") + etat_barre())
         else:
-            print("Icône de la barre des menus : " + etat_barre())
+            print(T("Icône de la barre des menus : ") + etat_barre())
         return
     if cmd == "reglages":             # utilisé par la fenêtre « Réglages de Gardien »
         if action == "ecrire":
             try:
                 n = ecrire_reglages(json.loads(nom))
             except ValueError as e:
-                sys.exit("Réglage refusé : %s" % e)
-            print("%d réglage(s) enregistré(s)." % n)
+                sys.exit(T("Réglage refusé : %s") % e)
+            print(TN(n, "%d réglage enregistré.", "%d réglages enregistrés.") % n)
         elif action == "origine":
             if os.path.exists(F_CONFIG):
                 shutil.copy(F_CONFIG, F_CONFIG + ".ancien")
-            ecrire_json(F_CONFIG, DEFAUT)
-            print("Réglages d'origine rétablis (les anciens sont dans %s.ancien)." % F_CONFIG)
+            ecrire_json(F_CONFIG, defaut(LANGUE))          # la langue choisie est gardée
+            print(T("Réglages d'origine rétablis (les anciens sont dans %s.ancien).") % F_CONFIG)
         else:
             cfg = charger_config()
             print(json.dumps({"reglages": cfg, "ncpu": NCPU,
@@ -1732,39 +1856,41 @@ def main():
         os.makedirs(DOSSIER, exist_ok=True)
         jusqua = time.time() + minutes * 60 if minutes else None
         ecrire_json(F_PAUSE, {"jusqua": jusqua})
-        print("Gardien en pause %s. Il ne freine et ne ferme plus rien ; pour reprendre : gardien reprendre"
-              % ("jusqu'à %s" % heure(jusqua) if jusqua else "jusqu'à nouvel ordre"))
+        print(T("Gardien en pause jusqu'à %s. Il ne freine et ne ferme plus rien ; pour reprendre : "
+                "gardien reprendre") % heure(jusqua) if jusqua else
+              T("Gardien en pause jusqu'à nouvel ordre. Il ne freine et ne ferme plus rien ; pour reprendre : "
+                "gardien reprendre"))
         return
     if cmd == "reprendre":
         if os.path.exists(F_PAUSE):
             os.remove(F_PAUSE)
-            print("Surveillance reprise.")
+            print(T("Surveillance reprise."))
         else:
-            print("Gardien n'était pas en pause.")
+            print(T("Gardien n'était pas en pause."))
         return
     if cmd == "proteger":
         change = modifier_listes(nom, ("proteges",), ("inutiles", "liste"))
-        print("%s %s." % (nom, "ajouté aux protégés : Gardien n'y touchera plus" if change
-                          else "était déjà protégé"))
+        print((T("%s ajouté aux protégés : Gardien n'y touchera plus.") if change
+               else T("%s était déjà protégé.")) % nom)
         return
     if cmd == "inutile":
         change = modifier_listes(nom, ("inutiles", "liste"), ("proteges",))
-        print("%s %s." % (nom, "ajouté aux inutiles : Gardien le fermera quand il le faut" if change
-                          else "était déjà dans les inutiles"))
+        print((T("%s ajouté aux inutiles : Gardien le fermera quand il le faut.") if change
+               else T("%s était déjà dans les inutiles.")) % nom)
         return
     cfg = charger_config()
     if cmd == "config":
-        print("Réglages : %s\nLe gardien automatique les relit dès que vous enregistrez." % F_CONFIG)
+        print(T("Réglages : %s\nLe gardien automatique les relit dès que vous enregistrez.") % F_CONFIG)
         subprocess.call(["open", "-t", F_CONFIG])
         return
     if cmd == "journal":
         if not os.path.exists(F_JOURNAL):
-            print("Aucune action enregistrée pour l'instant.")
+            print(T("Aucune action enregistrée pour l'instant."))
             return
         with open(F_JOURNAL, encoding="utf-8") as f:
             print("".join(deque(f, maxlen=40)), end="")
         return
-    if cmd in ("statut", "status"):
+    if cmd == "statut":
         Gardien(cfg, simu=True).photo()
         return
 
@@ -1773,7 +1899,7 @@ def main():
         if not prendre(verrou):
             tenu = False
             if info_service()[1]:
-                print("Le gardien automatique se met en pause pendant que vous êtes là…")
+                print(T("Le gardien automatique se met en pause pendant que vous êtes là…"))
                 subprocess.call(["launchctl", "kill", str(int(signal.SIGUSR1)), cible_launchd()],
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 fin = time.time() + 15
@@ -1782,7 +1908,7 @@ def main():
                     if not tenu:
                         time.sleep(0.2)
             if not tenu:
-                sys.exit("Un gardien tourne déjà dans une autre fenêtre.")
+                sys.exit(T("Un gardien tourne déjà dans une autre fenêtre."))
 
     g = Gardien(cfg, simu=simu, auto=auto, cible=cible, intervalle=intervalle)
 
@@ -1810,6 +1936,263 @@ def main():
         pass
     finally:
         g.nettoyer()
+
+
+# ---------------------------------------------------------------- textes anglais
+# La seule table de traduction de gardien.py : texte français (tel qu'écrit dans le code) -> anglais.
+# Un couple (singulier, pluriel) pour les textes passés à TN(). barre/verifier-textes.py vérifie
+# qu'aucun texte n'est oublié.
+EN = {
+    # réglages et fichiers
+    "Réglages illisibles (%s) : %s\nCorrigez le fichier, ou supprimez-le pour revenir aux valeurs par défaut.":
+        "Unreadable settings (%s): %s\nFix the file, or delete it to go back to the default values.",
+    "limites : une liste est attendue": "limits: a list is expected",
+    "limites : chaque entrée doit être un objet": "limits: each entry must be an object",
+    "limites : nom manquant": "limits: name missing",
+    "limites : priorite_basse doit valoir true ou false": "limits: priorite_basse must be true or false",
+    "limites : %s doit être un nombre": "limits: %s must be a number",
+    "limites : ram_action doit valoir prevenir ou fermer": "limits: ram_action must be prevenir or fermer",
+    "%s : un nombre est attendu": "%s: a number is expected",
+    "%s : une liste est attendue": "%s: a list is expected",
+    "%s : valeur non permise (%r)": "%s: value not allowed (%r)",
+    "réglage inconnu : %s": "unknown setting: %s",
+    "un objet JSON est attendu": "a JSON object is expected",
+    "%.1f Go": "%.1f GB",
+    "%d Mo": "%d MB",
+
+    # journal (les signes ▼ ▲ ■ ✗ ? … sont lus par l'app : à garder en tête de ligne)
+    "↺ %d processus remis à la normale après un arrêt brutal du gardien":
+        ("↺ %d process back to normal after Gardien stopped unexpectedly",
+         "↺ %d processes back to normal after Gardien stopped unexpectedly"),
+    "▼ %s (%d) passé en arrière-plan : %.0f %% CPU depuis %d s": "▼ %s (%d) moved to the background: %.0f%% CPU for %d s",
+    "! impossible de ralentir %s (%d)": "! couldn't slow down %s (%d)",
+    "■ %s (%d) plafonné à %d %% : il prenait %.0f %%, Mac chargé à %.0f %%":
+        "■ %s (%d) capped at %d%%: it was using %.0f%%, Mac load at %.0f%%",
+    "▲ %s (%d) remis à la normale : %s": "▲ %s (%d) back to normal: %s",
+    "! %s est relancé automatiquement par macOS : je le laisse. Pour le couper pour de bon : Réglages Système > "
+    "Général > Ouverture > Autoriser en arrière-plan.":
+        "! %s keeps being relaunched by macOS: leaving it alone. To stop it for good: System Settings > "
+        "General > Login Items > Allow in the Background.",
+    "✗ %s (%d) terminé : %s": "✗ %s (%d) terminated: %s",
+    "✗ %s fermée : %s": "✗ %s quit: %s",
+    "✗ %s : fermeture demandée (%s). L'app peut vous proposer d'enregistrer.":
+        "✗ %s: asked to quit (%s). The app may offer to save your work.",
+    "! %s n'a pas pu être fermée : autorisez le Terminal dans Réglages Système > Confidentialité et sécurité > "
+    "Automatisation.":
+        "! %s couldn't be quit: allow Terminal in System Settings > Privacy & Security > Automation.",
+    "✗ %s (%d) ne répondait pas : arrêt forcé": "✗ %s (%d) wasn't responding: force quit",
+    "… %s est toujours ouverte (une fenêtre attend peut-être votre réponse)":
+        "… %s is still open (a window may be waiting for your answer)",
+    "déclaré inutile (%.0f %% CPU, %s)": "marked as unwanted (%.0f%% CPU, %s)",
+    "passé au premier plan": "brought to the front",
+    "redevenu calme": "calmed down",
+    "désormais protégé": "now protected",
+    "protégé à votre demande": "protected at your request",
+    "limite choisie par vous": "replaced by your own limit",
+    "fermé à votre demande": "quit at your request",
+    "marqué inutile": "marked as unwanted",
+    "consomme beaucoup de processeur depuis plus de %d min (%s)": "has been using a lot of CPU for over %d min (%s)",
+    "occupe %s alors que la mémoire est saturée (%s %% libre)": "is using %s while memory is full (%s%% free)",
+    "dépasse sa limite de %s (%s)": "is over its %s limit (%s)",
+    "%s occupe %s : mémoire saturée": "%s is using %s: memory is full",
+    "%s dépasse sa limite de mémoire (%s)": "%s is over its memory limit (%s)",
+    "%s surcharge le processeur depuis %d min": "%s has been overloading the CPU for %d min",
+    "? %s %s. Cliquez sur l'icône Gardien en haut de l'écran pour répondre.":
+        "? %s %s. Click the Gardien icon in the menu bar to answer.",
+    "? %s %s : à fermer ? (je ne ferme rien sans vous en mode %s)":
+        "? %s %s: quit it? (I don't quit anything without you in %s mode)",
+    "Question dans le Terminal : fermer %s ?": "Question in Terminal: quit %s?",
+    "%s %s. La fermer ?": "%s %s. Quit it?",
+    "\a\n%s %s\n  [o] oui   [n] non (défaut)   [j] jamais (protéger)   [t] toujours (marquer inutile)   %d s : ":
+        "\a\n%s %s\n  [y] yes   [n] no (default)   [p] never (protect)   [a] always (mark as unwanted)   %d s: ",
+    "\n  Pas de réponse : rien n'est fait.": "\n  No answer: nothing was done.",
+    "+ %s ajouté aux inutiles": "+ %s added to unwanted apps",
+    "+ %s ajouté aux protégés : je n'y toucherai plus": "+ %s added to protected apps: I won't touch it again",
+    "· %s laissé ouvert": "· %s left open",
+    "⏸ surveillance en pause %s": "⏸ monitoring paused %s",
+    "jusqu'à %s": "until %s",
+    "jusqu'à nouvel ordre": "until further notice",
+    " : %d processus remis à la normale": (": %d process back to normal", ": %d processes back to normal"),
+    "▶ fin de la pause : surveillance reprise": "▶ pause over: monitoring resumed",
+    "priorité basse": "low priority",
+    "%d %% de processeur au maximum (il en prenait %.0f %%)": "%d%% CPU at most (it was using %.0f%%)",
+    "◆ %s limité : %s": "◆ %s limited: %s",
+    "↻ réglages modifiés : rechargement": "↻ settings changed: reloading",
+    "▶ reprise de la surveillance automatique": "▶ automatic monitoring resumed",
+    "⏸ pause : un gardien a été ouvert dans un terminal": "⏸ paused: Gardien was opened in a terminal",
+    "Réglages illisibles : valeurs par défaut utilisées.": "Unreadable settings: using the default values.",
+    "statut non écrit : %s": "status not written: %s",
+
+    # affichage dans le Terminal
+    "\nGardien arrêté.": "\nGardien stopped.",
+    "\nGardien arrêté : %d processus remis à la normale.":
+        ("\nGardien stopped: %d process back to normal.", "\nGardien stopped: %d processes back to normal."),
+    "■ plafonné": "■ capped",
+    "▼ arrière-plan": "▼ background",
+    "système": "system",
+    "protégé": "protected",
+    "inutile": "unwanted",
+    "premier plan": "in front",
+    "• surveillé %ds": "• watched %ds",
+    "ÉTAT": "STATE",
+    "PROCESSUS": "PROCESS",
+    "  … plus gros en mémoire :": "  … largest in memory:",
+    "normale": "normal",
+    "élevée": "high",
+    "critique": "critical",
+    " CPU %s %3.0f %%    RAM libre %s %%  pression %s    swap %.1f / %.1f Go":
+        " CPU %s %3.0f%%    RAM free %s%%  pressure %s    swap %.1f / %.1f GB",
+    "actif": "active",
+    " · cible « %s »": " · target \"%s\"",
+    " · EN PAUSE (gardien reprendre)": " · PAUSED (gardien resume)",
+    "  %s   mode %s   (q + Entrée ou Ctrl+C pour quitter)": "  %s   mode %s   (q + Return or Ctrl+C to quit)",
+    " Dernières actions :": " Latest actions:",
+    "  (aucune pour l'instant)": "  (none yet)",
+    "\n Applications les plus lourdes (toutes leurs parties) :": "\n Heaviest apps (all their parts):",
+    "   %8s  %5.0f %% CPU  %s (%d processus)":
+        ("   %8s  %5.0f%% CPU  %s (%d process)", "   %8s  %5.0f%% CPU  %s (%d processes)"),
+    "\n Inutiles en cours d'exécution : ": "\n Unwanted apps running: ",
+    "\n Mémoire saturée : lancez « gardien » pour libérer de la place.": "\n Memory is full: run \"gardien\" to free some up.",
+    "\n Gardien automatique : ": "\n Automatic monitoring: ",
+
+    # service, icône, ventilateurs
+    "désactivé (pour l'activer : gardien service activer)": "disabled (to enable it: gardien service enable)",
+    "actif (PID %d), démarre à chaque ouverture de session": "active (PID %d), starts at every login",
+    "chargé, en cours de redémarrage": "loaded, restarting",
+    "Échec du démarrage du service : %s": "Couldn't start the service: %s",
+    "Gardien automatique : ": "Automatic monitoring: ",
+    "désactivée (pour l'activer : gardien barre activer)": "disabled (to enable it: gardien bar enable)",
+    "affichée (PID %d), réapparaît à chaque ouverture de session": "shown (PID %d), comes back at every login",
+    "quittée : elle reviendra à la prochaine ouverture de session (ou : gardien barre activer)":
+        "quit: it will come back at the next login (or: gardien bar enable)",
+    "L'icône n'est pas encore construite : lancez %s": "The menu bar icon isn't built yet: run %s",
+    "Échec du démarrage de l'icône : %s": "Couldn't start the menu bar icon: %s",
+    "Icône de la barre des menus : ": "Menu bar icon: ",
+    "Le programme d'aide n'est pas construit : lancez %s": "The helper isn't built: run %s",
+    "Ce Mac n'a pas de ventilateur : il n'y a rien à régler.": "This Mac has no fans: there's nothing to adjust.",
+    "Gardien a besoin de votre mot de passe pour installer le réglage des ventilateurs.":
+        "Gardien needs your password to install fan control.",
+    "Gardien a besoin de votre mot de passe pour retirer le réglage des ventilateurs.":
+        "Gardien needs your password to remove fan control.",
+    "Annulé : rien n'a été modifié.": "Cancelled: nothing was changed.",
+    "Échec : %s": "Failed: %s",
+    "Réglage refusé : %s": "Setting refused: %s",
+    "Ventilateurs : automatiques (macOS décide).": "Fans: automatic (macOS decides).",
+    "Ventilateurs : au moins %d tours/min.": "Fans: at least %d rpm.",
+    "Attention : le programme d'aide n'est pas installé, rien ne changera tant que vous n'aurez pas lancé "
+    "« gardien ventilateurs installer ».":
+        "Note: the helper isn't installed, so nothing will change until you run \"gardien fans install\".",
+    "Réglage : automatique (macOS décide)": "Setting: automatic (macOS decides)",
+    "Réglage : au moins %d tours/min": "Setting: at least %d rpm",
+    "Programme d'aide : installé": "Helper: installed",
+    "Programme d'aide : non installé (gardien ventilateurs installer)": "Helper: not installed (gardien fans install)",
+    "  ventilateur %d : %d tours/min (minimum actuel %d, plage %s-%d)":
+        "  fan %d: %d rpm (current minimum %d, range %s-%d)",
+
+    # commandes
+    "Option inconnue : %s (voir « gardien aide »)": "Unknown option: %s (see \"gardien help\")",
+    "Valeur manquante ou invalide après %s (voir « gardien aide »)": "Missing or invalid value after %s (see \"gardien help\")",
+    "Gardien %s par %s\n%s": "Gardien %s by %s\n%s",
+    "App : %s\nSignature : %s": "App: %s\nSignature: %s",
+    "locale (ad hoc)": "local (ad hoc)",
+    "intacte": "intact",
+    "INVALIDE : l'app a été modifiée": "INVALID: the app has been modified",
+    "Fichiers : %s (réglages), %s (journal)": "Files: %s (settings), %s (log)",
+    "Gardien est maintenant en français. L'icône et la surveillance suivent en quelques secondes.":
+        "Gardien is now in English. The menu bar icon and monitoring follow within a few seconds.",
+    "Langue de Gardien : français. Pour passer en anglais : gardien langue en":
+        "Gardien's language: English. To switch to French: gardien language fr",
+    "Gardien automatique désactivé : il ne démarrera plus à l'ouverture de session.":
+        "Automatic monitoring disabled: it won't start at login anymore.",
+    "Messages techniques : %s": "Technical messages: %s",
+    "Icône de la barre des menus désactivée : elle ne reviendra plus à l'ouverture de session.":
+        "Menu bar icon disabled: it won't come back at login anymore.",
+    "%d réglage enregistré.": ("%d setting saved.", "%d settings saved."),
+    "Réglages d'origine rétablis (les anciens sont dans %s.ancien).":
+        "Default settings restored (the previous ones are in %s.ancien).",
+    "Gardien en pause jusqu'à %s. Il ne freine et ne ferme plus rien ; pour reprendre : gardien reprendre":
+        "Gardien is paused until %s. It won't slow down or quit anything; to resume: gardien resume",
+    "Gardien en pause jusqu'à nouvel ordre. Il ne freine et ne ferme plus rien ; pour reprendre : gardien reprendre":
+        "Gardien is paused until further notice. It won't slow down or quit anything; to resume: gardien resume",
+    "Surveillance reprise.": "Monitoring resumed.",
+    "Gardien n'était pas en pause.": "Gardien wasn't paused.",
+    "%s ajouté aux protégés : Gardien n'y touchera plus.": "%s added to protected apps: Gardien won't touch it anymore.",
+    "%s était déjà protégé.": "%s was already protected.",
+    "%s ajouté aux inutiles : Gardien le fermera quand il le faut.": "%s added to unwanted apps: Gardien will quit it when needed.",
+    "%s était déjà dans les inutiles.": "%s was already an unwanted app.",
+    "Réglages : %s\nLe gardien automatique les relit dès que vous enregistrez.":
+        "Settings: %s\nAutomatic monitoring reloads them as soon as you save.",
+    "Aucune action enregistrée pour l'instant.": "No actions recorded yet.",
+    "Le gardien automatique se met en pause pendant que vous êtes là…": "Automatic monitoring pauses while you're here…",
+    "Un gardien tourne déjà dans une autre fenêtre.": "Gardien is already running in another window.",
+}
+# textes longs, repris tels quels de leur définition plus haut
+EN.update({
+    COPYRIGHT: "© 2026 itsj2D. All rights reserved.",
+    AIDE_CPU: "100 = one full core (this Mac has %d). seuil_systeme_pct = total load of the Mac above which a "
+              "process gets capped. plafond_pct = share of CPU left to a capped process. question_apres_s = "
+              "cumulative overuse time before Gardien offers to quit it.",
+    DEFAUT["_aide"]: "Gardien settings. Names accept * (e.g. \"Google*Update*\") and match the process name OR the "
+                     "name of the application (.app) that contains it. Restart gardien after a change.",
+    DEFAUT["ram"]["_aide"]: "Memory counts as full when macOS reports memory pressure or when less than "
+                            "seuil_libre_pct % is free. Gardien then offers to quit the largest app above "
+                            "seuil_app_mo (all its parts included). macOS can't cap a process's memory: it is freed "
+                            "by quitting.",
+    DEFAUT["inutiles"]["_aide"]: "quand_terminer: \"toujours\" (as soon as it appears), \"si_gourmand\" (if it goes "
+                                 "over cpu_pct or ram_mo, or if memory is full) or \"jamais\" (never). Answering [a] "
+                                 "to a question adds the app here.",
+    DEFAUT["_aide_listes"]: "proteges: never touched. sans_gel: can be moved to the background but are never frozen "
+                            "(databases, virtual machines, video calls, music, browsers: a call in a tab must not "
+                            "stutter).",
+    DEFAUT["barre"]["_aide"]: "Menu bar icon. temperature_dans_la_barre: also shows the CPU temperature next to CPU "
+                              "and RAM (it is always in the menu).",
+    DEFAUT["_aide_limites"]: "limites: one entry per limited app {nom, priorite_basse, cpu_max (%, 0 = none), "
+                             "ram_max_mo (0 = none), ram_action (\"prevenir\" to warn or \"fermer\" to quit)}. They "
+                             "take precedence over protected apps and stop during pauses. Set them in the Gardien "
+                             "window.",
+    DEFAUT["ventilateurs"]["_aide"]: "mode: \"auto\" (macOS decides) or \"manuel\" (at least tr_min rpm). It is only "
+                                     "a minimum, always kept between Apple's minimum and the Mac's maximum. Requires "
+                                     "the helper: gardien fans install.",
+    __doc__: """gardien: watches your Mac's memory and CPU, slows down greedy processes
+and quits the ones you have marked as unwanted.
+
+  gardien                live monitoring (asks before quitting an app)
+  gardien --auto         no questions: only quits "unwanted" processes
+  gardien --simulation   shows what it would do, without touching anything
+  gardien status         snapshot of the biggest consumers
+  gardien log            latest actions
+  gardien config         opens the settings (thresholds, protected / unwanted lists)
+  gardien service        status of automatic monitoring (started at login)
+  gardien service enable | disable | restart
+  gardien bar            menu bar icon: enable | disable
+  gardien pause [MIN]    pauses monitoring (for MIN minutes, otherwise until "resume")
+  gardien resume         resumes monitoring after a pause
+  gardien protect NAME   adds NAME to the protected apps (and removes it from the unwanted ones)
+  gardien unwanted NAME  adds NAME to the unwanted apps (and removes it from the protected ones)
+  gardien settings       read | write JSON | reset  (used by the settings window)
+  gardien fans           status; auto | RPM (e.g. 3500); install | uninstall
+  gardien language       Gardien's language: en | fr (French)
+  gardien version        version, author and signature
+  gardien help           this help
+
+Automatic monitoring runs in --auto mode, without a window. When you run "gardien"
+in a terminal, it pauses and resumes on its own when you quit.
+
+Options: --target PATTERN  only acts on processes whose name contains PATTERN
+         --interval N      seconds between two measurements (5 by default)
+         --duration N      stops on its own after N seconds
+
+What it does, from gentlest to strongest:
+  1. a process stays above the CPU threshold for 30 s  -> moved to the background (low priority)
+  2. still greedy while the Mac is saturated           -> capped (frozen and thawed in slices)
+  3. a process on the "unwanted" list                  -> quit
+  4. memory full, or CPU overuse for 10 min            -> asks you whether to quit the app
+It never touches system processes, protected apps, or the app in front.
+When it stops (q, Ctrl+C, window closed), everything it slowed down goes back to normal.
+
+The French command names (statut, journal, reprendre, proteger, ventilateurs, langue…) also work.
+""",
+})
 
 
 if __name__ == "__main__":

@@ -7,9 +7,11 @@
 #import <Foundation/Foundation.h>
 #import <Security/Security.h>
 #import <CommonCrypto/CommonDigest.h>
+#import "Langue.h"
 
 static NSString *const AUTEUR_GARDIEN = @"itsj2D";
-static NSString *const COPYRIGHT_GARDIEN = @"© 2026 itsj2D. Tous droits réservés.";
+/// « © 2026 itsj2D. Tous droits réservés. », dans la langue de l'app.
+static inline NSString *copyrightGardien(void) { return T(@"© 2026 itsj2D. Tous droits réservés."); }
 /// Empreinte SHA-256 du certificat de signature officiel d'itsj2D (barre/signature.sh empreinte).
 static NSString *const EMPREINTE_OFFICIELLE =
     @"61:C7:A1:75:8E:D5:2F:75:88:01:17:75:B4:C5:BB:85:13:B5:5C:7E:C5:E9:AB:17:10:E9:5F:FB:72:40:F5:12";
@@ -75,11 +77,11 @@ static inline NSDictionary *signatureApp(void) {
 
 static inline NSString *texteSignature(NSDictionary *s) {
     switch ((Authenticite)[s[@"etat"] integerValue]) {
-        case AuthOfficielle: return [NSString stringWithFormat:@"Signée par %@ · intacte", AUTEUR_GARDIEN];
-        case AuthLocale: return @"Signature locale : copie non officielle";
-        case AuthAutreSignataire: return [NSString stringWithFormat:@"Signée par « %@ », pas par %@", s[@"signataire"], AUTEUR_GARDIEN];
-        case AuthModifiee: return @"Signature invalide : modifiée après sa signature";
-        default: return @"Signature illisible";
+        case AuthOfficielle: return [NSString stringWithFormat:T(@"Signée par %@ · intacte"), AUTEUR_GARDIEN];
+        case AuthLocale: return T(@"Signature locale : copie non officielle");
+        case AuthAutreSignataire: return [NSString stringWithFormat:T(@"Signée par « %@ », pas par %@"), s[@"signataire"], AUTEUR_GARDIEN];
+        case AuthModifiee: return T(@"Signature invalide : modifiée après sa signature");
+        default: return T(@"Signature illisible");
     }
 }
 
